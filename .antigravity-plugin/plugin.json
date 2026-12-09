@@ -1,0 +1,38 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "socialapi",
+  "displayName": "SocialAPI",
+  "version": "1.1.0",
+  "description": "Schedule and publish social media posts, answer comments, DMs and reviews, and report on results across Instagram, TikTok, LinkedIn, X and more.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "What comments and DMs came in overnight, and which still need a reply?",
+    "Which of my recent Instagram posts got the most comments, and what are people saying?",
+    "Draft a post for Instagram and Facebook and check it against each platform's limits."
+  ],
+  "author": {
+    "name": "SocialAPI",
+    "url": "https://social-api.ai"
+  },
+  "homepage": "https://social-api.ai",
+  "repository": "https://github.com/SocialAPI-AI/socialapi-agent",
+  "license": "MIT",
+  "keywords": [
+    "social media",
+    "instagram",
+    "facebook",
+    "tiktok",
+    "linkedin",
+    "youtube",
+    "x",
+    "threads",
+    "google business profile",
+    "post scheduling",
+    "inbox",
+    "comments",
+    "dms",
+    "reviews",
+    "analytics",
+    "mcp"
+  ]
+}

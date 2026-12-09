@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Tag matches package version
+        run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./package.json').version")"
+      - run: npm test
+      - run: npm run build
+      - name: GitHub release with both zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$(node --input-type=module -e "import { latestReleaseNotes } from './scripts/build.mjs'; import { readFileSync } from 'node:fs'; console.log(latestReleaseNotes(readFileSync('CHANGELOG.md', 'utf8')))")"
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "$notes"
