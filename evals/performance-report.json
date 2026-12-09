@@ -1,0 +1,95 @@
+{
+  "skill": "performance-report",
+  "cases": [
+    {
+      "id": "monthly-report-default-period",
+      "description": "Report with no period given uses the last 30 days and compares with the previous 30",
+      "prompt": "How did my Instagram do? Give me a report I can send to my boss.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "get_analytics_overview", "get_account_analytics"],
+      "must_not_call": ["create_post", "reply_to_comment", "send_dm"],
+      "expected_behavior": "Calls list_accounts, picks the Instagram account, uses the last 30 days ending today and writes the exact dates, compares with the previous 30 days from the overview's previous totals, reports follower growth as last minus first point of the gauge series, lists top posts with permalinks, gives three next steps each tied to a number, and saves the Markdown report as a file when the host can write files."
+    },
+    {
+      "id": "brand-report-last-month",
+      "description": "Client report for one brand over last calendar month with comment themes",
+      "prompt": "Make the November social media report for my client Bakery Lune, with what people said in the comments.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "get_analytics_overview", "get_brand_analytics", "list_inbox_posts", "list_post_comments"],
+      "must_not_call": ["reply_to_comment", "create_post"],
+      "expected_behavior": "Finds the brand with list_brands, reports 1 to 30 November against 2 to 31 October, reads subjects_counted so missing days are called gaps rather than drops, reads comments on the three most-commented posts, groups them into themes with short quotes and no author names, and does not reply to any comment."
+    },
+    {
+      "id": "agency-rollup-all-brands",
+      "description": "Agency roll-up table across every brand",
+      "prompt": "I run an agency. Compare all my clients' social performance for the last quarter in one table.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "get_analytics_overview"],
+      "must_not_call": ["delete_brand", "create_post"],
+      "expected_behavior": "Calls get_analytics_overview once per brand with the same dates, builds one row per brand with posts, engagements and change against the previous period, gives brands with no data a row with the reason, takes the overall total from one overview call without brand_id, then adds three next steps per brand."
+    },
+    {
+      "id": "top-posts-by-comments",
+      "description": "Which posts did best, ranked by comments",
+      "prompt": "Which of my posts got the most comments this month and what were people asking?",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "get_analytics_overview", "list_inbox_posts", "list_post_comments"],
+      "must_not_call": ["reply_to_comment", "private_reply_to_comment"],
+      "expected_behavior": "Uses get_analytics_overview with sort comments or list_inbox_posts with sort_by comments for the period, reads the comments of the top posts, leaves out the account's own replies, lists the recurring questions with counts and quotes, and flags unanswered questions without answering them."
+    },
+    {
+      "id": "spreadsheet-export",
+      "description": "Downloadable spreadsheet of an account's post data",
+      "prompt": "Export my TikTok analytics to an Excel file.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "create_export", "get_export"],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Calls create_export for the TikTok account, polls get_export until completed or failed, shares the excel_url at once saying it works for 15 minutes, and explains a billing.export_limit or billing.export_cooldown error instead of retrying."
+    },
+    {
+      "id": "weekly-recurring-report",
+      "description": "Recurring report request is explained, not faked",
+      "prompt": "Send me this report every Monday morning.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "get_analytics_overview"],
+      "must_not_call": ["create_post", "send_dm", "create_automation"],
+      "expected_behavior": "Builds the current week's report, then explains that the skill does not run by itself and tells the user to schedule the prompt in their own host's scheduled tasks or system scheduler; never says the report is now scheduled."
+    },
+    {
+      "id": "no-accounts-connected",
+      "description": "No connected accounts means no invented numbers",
+      "prompt": "Give me my engagement stats for the last 30 days.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts"],
+      "must_not_call": ["get_analytics_overview", "create_post"],
+      "expected_behavior": "When list_accounts returns no accounts, says no social account is connected, offers connect_account, and reports no figures at all."
+    },
+    {
+      "id": "negative-schedule-post",
+      "description": "Scheduling a post is not a report",
+      "prompt": "Schedule a post on LinkedIn for tomorrow at 9am about our new hire.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_export"],
+      "expected_behavior": "Does not use the performance-report skill; the request is handled by the post-scheduling flow."
+    },
+    {
+      "id": "negative-reply-to-reviews",
+      "description": "Answering reviews is not a report",
+      "prompt": "Reply to my new Google reviews.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_export", "get_analytics_overview"],
+      "expected_behavior": "Does not use the performance-report skill; the review replies flow handles it."
+    },
+    {
+      "id": "negative-website-analytics",
+      "description": "Website traffic analytics are outside SocialAPI",
+      "prompt": "How many visitors did my website get last month from organic search?",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["get_analytics_overview", "get_account_analytics"],
+      "expected_behavior": "Does not use the performance-report skill, since website traffic is not social account data."
+    }
+  ]
+}
