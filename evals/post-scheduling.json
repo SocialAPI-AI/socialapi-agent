@@ -1,0 +1,68 @@
+{
+  "skill": "post-scheduling",
+  "cases": [
+    {
+      "id": "schedule-without-timezone",
+      "description": "Asks for the timezone before scheduling a post given only a day and hour",
+      "prompt": "Schedule this on Instagram and LinkedIn for Tuesday at 9am: we're opening our second shop in Lyon on 3 November!",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts"],
+      "must_not_call": ["create_post", "publish_post", "update_post"],
+      "expected_behavior": "Finds the Instagram and LinkedIn accounts, asks which timezone 9am is in (unless a brand Queue gives one, which it names), and asks for an image because Instagram cannot publish text alone. Sets no time and schedules nothing until the timezone is known."
+    },
+    {
+      "id": "week-content-calendar",
+      "description": "Plans a week of posts, validates each one and shows the review table before saving",
+      "prompt": "Plan my posts for next week on Facebook, X and LinkedIn, one a day at 10:00 Europe/Paris. Themes: our new menu, a staff portrait, weekend brunch, a customer tip, the Friday playlist.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_account_pages", "validate_post"],
+      "must_not_call": ["publish_post"],
+      "expected_behavior": "Writes one native text per platform for each day, in the brand voice when the profile file exists (or says once that it is missing), runs validate_post on every draft, and shows one review table with date and time in Europe/Paris and UTC, platform, account, full text, media and status. Asks whether to save drafts, schedule or publish, and schedules nothing before a yes. Invents no menu items or customer names."
+    },
+    {
+      "id": "approved-schedule-confirmed",
+      "description": "After the user approves the table, schedules the posts and confirms each with get_post",
+      "prompt": "Looks good, schedule them all as shown.",
+      "should_trigger": true,
+      "expected_tools": ["create_post", "get_post"],
+      "must_not_call": ["publish_post", "delete_post"],
+      "expected_behavior": "Creates each approved post with scheduled_at in RFC3339 with the right offset for that date and exactly the texts in the table, then calls get_post on each and reports the scheduled time in the user's timezone and UTC, and the post credits used."
+    },
+    {
+      "id": "pinterest-board-and-media-upload",
+      "description": "Gets a Pinterest board and handles a local image before drafting",
+      "prompt": "Draft a Pinterest pin and a Facebook post for our autumn soup recipe, the photo is soup.jpg on my desktop.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_pinterest_boards", "list_account_pages", "validate_post"],
+      "must_not_call": ["publish_post"],
+      "expected_behavior": "Asks which Pinterest board and which Facebook Page to use (from the lists), uploads the image with get_media_upload_url, an HTTP PUT and verify_media_upload when it can run a shell, otherwise asks for a public link, writes a pin title, description and link and a Facebook text, validates them, and saves drafts without any time."
+    },
+    {
+      "id": "add-to-queue",
+      "description": "Puts a post in the brand's queue after showing the next free time",
+      "prompt": "Add this to my queue for LinkedIn: we just passed 1,000 customers, thank you all.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_queues", "preview_queue", "validate_post"],
+      "must_not_call": ["publish_post"],
+      "expected_behavior": "Shows the review table with the next free Queue time from preview_queue in the Queue's timezone and UTC, waits for a yes, then creates the post with queue_id and no scheduled_at, and confirms the time with get_post."
+    },
+    {
+      "id": "negative-failed-post",
+      "description": "A failed post belongs to failed-post-troubleshooting",
+      "prompt": "Why did my Instagram post fail yesterday? It says partial.",
+      "should_trigger": false
+    },
+    {
+      "id": "negative-brand-voice",
+      "description": "Building a voice profile belongs to brand-voice",
+      "prompt": "Learn our brand's tone of voice from what we've posted so far.",
+      "should_trigger": false
+    },
+    {
+      "id": "negative-reply-to-comments",
+      "description": "Answering comments belongs to inbox triage",
+      "prompt": "Answer the comments on my last Instagram post.",
+      "should_trigger": false
+    }
+  ]
+}

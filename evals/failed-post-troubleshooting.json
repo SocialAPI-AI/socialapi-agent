@@ -1,0 +1,62 @@
+{
+  "skill": "failed-post-troubleshooting",
+  "cases": [
+    {
+      "id": "partial-post-explained",
+      "description": "Explains a partial post per platform and asks before retrying",
+      "prompt": "My post says partial, Instagram didn't publish. Why?",
+      "should_trigger": true,
+      "expected_tools": ["list_posts", "get_post"],
+      "must_not_call": ["retry_post", "delete_post"],
+      "expected_behavior": "Finds the partial post, names the platforms that published (with links) and the ones that failed, explains each error code in one plain sentence with its fix, and asks before retrying, saying retry_post costs 1 post credit and resends only the failed platforms."
+    },
+    {
+      "id": "scheduled-post-never-went-out",
+      "description": "Finds a scheduled post that failed when its time came",
+      "prompt": "My scheduled post didn't go out this morning.",
+      "should_trigger": true,
+      "expected_tools": ["list_posts", "get_post"],
+      "must_not_call": ["retry_post"],
+      "expected_behavior": "Lists failed posts newest first (and partial ones), asks which one when several match, reads each target's error and caused_by, explains it in plain words and proposes the fix. Says a post still publishing or scheduled is not a failure."
+    },
+    {
+      "id": "reconnect-then-retry",
+      "description": "Reconnects an expired account, then retries after a yes and checks the result",
+      "prompt": "It says reconnection required. I've reconnected, retry it.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "retry_post", "get_post"],
+      "must_not_call": ["create_post", "delete_post"],
+      "expected_behavior": "Checks with list_accounts that the account is active again, states which platforms the retry sends (never the ones already live) and that it uses 1 post credit, gets the yes, calls retry_post once, polls get_post until published, partial or failed, and reports each platform's result. Does not retry again in a loop if the same error returns."
+    },
+    {
+      "id": "fix-content-on-failed-post",
+      "description": "Corrects a failed post's content before retrying",
+      "prompt": "Retry my failed post, the error said something about Pinterest needing a board.",
+      "should_trigger": true,
+      "expected_tools": ["get_post", "list_pinterest_boards", "update_post", "validate_post"],
+      "must_not_call": ["delete_post"],
+      "expected_behavior": "Explains that Pinterest needs a board, lists the boards and asks which one, sets board_id on the failed post with update_post (no publish), validates, then asks for a yes before retry_post and checks the result with get_post."
+    },
+    {
+      "id": "error-code-shared",
+      "description": "Explains an error code the user pastes",
+      "prompt": "What does publishing.velocity_limit mean on my TikTok post?",
+      "should_trigger": true,
+      "expected_tools": ["get_post"],
+      "must_not_call": ["retry_post"],
+      "expected_behavior": "Explains in plain words that the account reached its posting cap for the hour or day, says to wait retry_after_seconds (60 when absent) before retrying, and offers the retry only with the user's yes."
+    },
+    {
+      "id": "negative-new-post",
+      "description": "Writing a new post belongs to post-scheduling",
+      "prompt": "Post this to Instagram tomorrow at noon.",
+      "should_trigger": false
+    },
+    {
+      "id": "negative-webhook-failure",
+      "description": "Webhook delivery failures belong to the developer skill",
+      "prompt": "My webhook deliveries are failing with 500 errors.",
+      "should_trigger": false
+    }
+  ]
+}

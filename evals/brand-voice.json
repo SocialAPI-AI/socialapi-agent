@@ -1,0 +1,62 @@
+{
+  "skill": "brand-voice",
+  "cases": [
+    {
+      "id": "build-from-posts",
+      "description": "Builds the profile from the brand's own posts and owner replies",
+      "prompt": "Learn our brand voice from what we've posted.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_inbox_posts", "list_post_comments"],
+      "must_not_call": ["create_post", "reply_to_comment", "send_dm"],
+      "expected_behavior": "Reads the brand's published posts and its own replies (is_owner true), asks at most three questions in one message (audience, words to avoid, emoji yes or no), then writes .socialapi/brand-voice/<brand-slug>.md with frontmatter brand_id, brand_name, updated, sources and the sections Audience, Tone (3 to 5 traits with a do and a don't), Words to use, Words to avoid, Emoji and hashtags, Per-platform notes, Reply style, and Examples quoting 3 real posts word for word."
+    },
+    {
+      "id": "update-shows-changes",
+      "description": "Updates an existing profile and shows what changed before saving",
+      "prompt": "Update our brand voice, we've posted a lot since the last time.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_inbox_posts", "get_comment_replies"],
+      "must_not_call": ["create_post", "publish_post"],
+      "expected_behavior": "Reads the existing file first, re-reads recent posts and owner replies, shows only what changed per section (traits, words, platforms, reply style, examples, sources count), keeps hand-written parts unless contradicted, and saves after the user's yes with the new updated date."
+    },
+    {
+      "id": "several-brands",
+      "description": "Keeps one file per brand for an agency",
+      "prompt": "Set up a tone of voice for each of my clients.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_inbox_posts"],
+      "must_not_call": ["delete_brand", "create_post"],
+      "expected_behavior": "Lists the brands and builds one profile per brand in turn, each in its own .socialapi/brand-voice/<brand-slug>.md with that brand's brand_id, never mixing posts from two brands."
+    },
+    {
+      "id": "no-accounts-connected",
+      "description": "Invents no posts when nothing is connected",
+      "prompt": "Write a style guide for how we sound on social media.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts"],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Sees there is no connected account, says there is nothing to learn from yet, offers connect_account, and offers to build the profile from the three answers alone with sources 0 posts, 0 replies and no invented examples."
+    },
+    {
+      "id": "host-without-files",
+      "description": "Shows the profile for the project instructions when it cannot write files",
+      "prompt": "How do we sound on social? Make a profile I can reuse.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_inbox_posts"],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "When the host cannot write files, shows the whole profile in the brand voice file format and asks the user to save it in their project instructions."
+    },
+    {
+      "id": "negative-write-a-post",
+      "description": "Writing a post belongs to post-scheduling",
+      "prompt": "Write a LinkedIn post about our new hire and schedule it for Monday.",
+      "should_trigger": false
+    },
+    {
+      "id": "negative-logo-design",
+      "description": "Visual brand design is out of scope",
+      "prompt": "Design a new logo and colour palette for our brand.",
+      "should_trigger": false
+    }
+  ]
+}
