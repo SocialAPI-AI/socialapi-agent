@@ -123,7 +123,7 @@ curl -X POST https://api.social-api.ai/v1/posts \
 
 | You send | Result |
 |---|---|
-| `"publish_now": true` and targets | Published now, status `publishing` |
+| `publish_now` set to `true`, and targets | Published now, status `publishing` |
 | `scheduled_at` in the future and targets | Scheduled |
 | Neither, or no targets | Draft: nothing is sent |
 

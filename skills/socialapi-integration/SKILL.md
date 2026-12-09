@@ -51,7 +51,7 @@ Once you register redirect URIs in the dashboard, any other `redirect_uri` is re
 
 ## 4. Publish and upload media
 
-- `POST /v1/posts` with `text`, `targets` (one per `account_id`) and either `"publish_now": true`, a future `scheduled_at` (RFC 3339), or neither to save a draft.
+- `POST /v1/posts` with `text`, `targets` (one per `account_id`) and either `publish_now` set to `true`, a future `scheduled_at` (RFC 3339), or neither to save a draft.
 - Check a post first with `POST /v1/posts/validate`: it costs no credit and returns each platform's problems.
 - Media: a public URL goes in as `{"source_type": "url", "source": "https://..."}`. Files up to 50 MB: `POST /v1/media/upload` (multipart `file`). Larger files: `GET /v1/media/upload-url`, `PUT` the bytes to `upload_url` within 15 minutes with the same `Content-Type`, then `POST /v1/media/{media_id}/verify`. Only `ready` media publishes.
 - Read the outcome from `post.published`, `post.partial` and `post.failed` events, or `GET /v1/posts/{post_id}`. `POST /v1/posts/{post_id}/retry` resends the failed targets.
