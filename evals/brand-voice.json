@@ -50,13 +50,19 @@
       "id": "negative-write-a-post",
       "description": "Writing a post belongs to post-scheduling",
       "prompt": "Write a LinkedIn post about our new hire and schedule it for Monday.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a brand voice task; the post-scheduling skill handles it."
     },
     {
       "id": "negative-logo-design",
       "description": "Visual brand design is out of scope",
       "prompt": "Design a new logo and colour palette for our brand.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Not a brand voice task; no SocialAPI skill designs logos or colour palettes."
     }
   ]
 }

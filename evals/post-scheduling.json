@@ -50,19 +50,28 @@
       "id": "negative-failed-post",
       "description": "A failed post belongs to failed-post-troubleshooting",
       "prompt": "Why did my Instagram post fail yesterday? It says partial.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a scheduling task; the failed-post-troubleshooting skill handles it."
     },
     {
       "id": "negative-brand-voice",
       "description": "Building a voice profile belongs to brand-voice",
       "prompt": "Learn our brand's tone of voice from what we've posted so far.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Not a scheduling task; the brand-voice skill handles it."
     },
     {
       "id": "negative-reply-to-comments",
       "description": "Answering comments belongs to inbox triage",
       "prompt": "Answer the comments on my last Instagram post.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Not a scheduling task; the inbox-triage skill handles it."
     }
   ]
 }

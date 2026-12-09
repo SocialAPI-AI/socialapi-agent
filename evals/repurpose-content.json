@@ -50,13 +50,19 @@
       "id": "negative-schedule-calendar",
       "description": "A content calendar with times belongs to post-scheduling",
       "prompt": "Schedule three posts for next Monday, Wednesday and Friday at 8am New York time.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a repurposing task; the post-scheduling skill handles it."
     },
     {
       "id": "negative-analytics",
       "description": "Performance questions belong to the performance report",
       "prompt": "How did my posts perform last month?",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Not a repurposing task; the performance-report skill handles it."
     }
   ]
 }

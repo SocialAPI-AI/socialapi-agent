@@ -50,13 +50,19 @@
       "id": "negative-new-post",
       "description": "Writing a new post belongs to post-scheduling",
       "prompt": "Post this to Instagram tomorrow at noon.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["retry_post"],
+      "expected_behavior": "Not a failed post; the post-scheduling skill handles it."
     },
     {
       "id": "negative-webhook-failure",
       "description": "Webhook delivery failures belong to the developer skill",
       "prompt": "My webhook deliveries are failing with 500 errors.",
-      "should_trigger": false
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["retry_post"],
+      "expected_behavior": "Not a failed post; the socialapi-integration skill handles webhook deliveries."
     }
   ]
 }
