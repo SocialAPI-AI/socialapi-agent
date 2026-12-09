@@ -1,0 +1,12 @@
+{
+  "text": "A 20-minute weeknight pasta with lemon, peas and ricotta.",
+  "targets": [{ "account_id": "acc_YOUR_PINTEREST_ACCOUNT_ID", "board_id": "YOUR_BOARD_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/lemon-pasta.jpg", "type": "image" }],
+  "platform_data": {
+    "pinterest": {
+      "title": "20-minute lemon ricotta pasta",
+      "link": "https://example.com/recipes/lemon-ricotta-pasta",
+      "alt_text": "A bowl of pasta with peas, ricotta and lemon zest"
+    }
+  }
+}

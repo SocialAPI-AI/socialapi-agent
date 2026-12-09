@@ -1,0 +1,13 @@
+# The socialapi bundle patch: one row that connects the SocialAPI MCP server
+# (https://api.social-api.ai/mcp, Bearer key from SOCIALAPI_API_KEY) and registers
+# the socialapi skill. To change the env var name or the endpoint, restate the row
+# in your profile's cordis.patch.yml with a config, for example:
+#
+# - id: socialapi
+#   name: dsh-socialapi
+#   config:
+#     apiKeyEnv: ACME_SOCIALAPI_KEY
+#     url: https://api.social-api.ai/mcp
+- insert:
+    - id: socialapi
+      name: dsh-socialapi

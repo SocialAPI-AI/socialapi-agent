@@ -1,0 +1,9 @@
+{
+  "text": "We cut our build times from 14 minutes to 3. Here is what made the difference:",
+  "targets": [{ "account_id": "acc_YOUR_X_ACCOUNT_ID" }],
+  "segments": [
+    { "text": "1. We cached dependencies per lockfile hash instead of per branch." },
+    { "text": "2. We split the test suite into 4 shards that run in parallel." },
+    { "text": "3. We stopped building images nobody deployed. Full write-up: https://example.com/blog/faster-builds" }
+  ]
+}
