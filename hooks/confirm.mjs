@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Claude Code PreToolUse hook: asks the user before a SocialAPI MCP tool reaches people,
+// goes public or deletes something. Every other call passes untouched (no output, exit 0).
+// Keep CONFIRM_FIRST identical to the "Confirm first" section of the socialapi skill.
+import { pathToFileURL } from 'node:url';
+
+const IRREVERSIBLE = 'This cannot be undone.';
+
+export const CONFIRM_FIRST = {
+  // Reaches people or goes public.
+  reply_to_comment: 'Reply publicly to a comment',
+  private_reply_to_comment: 'Send a private reply to a commenter',
+  send_dm: 'Send a direct message',
+  reply_to_review: 'Reply publicly to a review',
+  reply_to_mention: 'Reply publicly to a mention',
+  create_post: 'Publish or schedule a post',
+  publish_post: 'Publish a post now',
+  retry_post: 'Retry publishing a failed post',
+  create_automation: 'Create an automation that replies to people',
+  update_automation: 'Change an automation that replies to people',
+  // Irreversible.
+  delete_comment: `Delete a comment. ${IRREVERSIBLE}`,
+  moderate_comment: 'Moderate a comment (hide, unhide or delete; delete cannot be undone)',
+  delete_post: `Delete a post. ${IRREVERSIBLE}`,
+  unpublish_post: `Unpublish a post from the platform. ${IRREVERSIBLE}`,
+  delete_media: `Delete a media file. ${IRREVERSIBLE}`,
+  delete_brand: `Delete a brand. ${IRREVERSIBLE}`,
+  disconnect_account: `Disconnect a social account. ${IRREVERSIBLE}`,
+  delete_automation: `Delete an automation. ${IRREVERSIBLE}`,
+  delete_webhook: `Delete a webhook. ${IRREVERSIBLE}`,
+  revoke_key: `Revoke an API key. ${IRREVERSIBLE}`,
+  revoke_invite: `Revoke an invite link. ${IRREVERSIBLE}`,
+};
+
+// Input fields that say what the call acts on, in the order they are shown.
+const TARGET_FIELDS = [
+  'account_id', 'post_id', 'comment_id', 'interaction_id', 'thread_id', 'conversation_id',
+  'review_id', 'mention_id', 'automation_id', 'media_id', 'brand_id', 'webhook_id', 'key_id',
+  'invite_id', 'action', 'queue_id', 'scheduled_at',
+];
+
+// Every SocialAPI tool is registered as social_api_<name>; hosts add their own prefix.
+export function shortName(toolName) {
+  const m = /(?:^|__)social_api_([a-z0-9_]+)$/.exec(String(toolName));
+  return m ? m[1] : null;
+}
+
+function isPublishing(input) {
+  return input.publish_now === true || !!input.scheduled_at || !!input.queue_id ||
+    (Array.isArray(input.targets) && input.targets.some((t) => t && t.scheduled_at));
+}
+
+export function decide(toolName, input = {}) {
+  const name = shortName(toolName);
+  if (!name || !(name in CONFIRM_FIRST)) return null;
+  if (name === 'create_post' && !isPublishing(input)) return null; // a draft reaches nobody
+
+  let action = CONFIRM_FIRST[name];
+  if (name === 'create_post') action = input.publish_now === true ? 'Publish a post now' : 'Schedule a post';
+
+  const target = [];
+  for (const f of TARGET_FIELDS) if (input[f]) target.push(`${f} ${input[f]}`);
+  if (Array.isArray(input.targets)) {
+    const accounts = input.targets.map((t) => t && t.account_id).filter(Boolean);
+    if (accounts.length) target.push(`accounts ${accounts.join(', ')}`);
+  }
+  const text = input.text ?? input.message ?? input.reply_text;
+  let reason = `SocialAPI: ${action}`;
+  if (target.length) reason += ` | target: ${target.join(', ')}`;
+  if (typeof text === 'string' && text) reason += ` | text: "${text.length > 200 ? text.slice(0, 200) + '...' : text}"`;
+  return { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason };
+}
+
+async function main() {
+  let raw = '';
+  for await (const chunk of process.stdin) raw += chunk;
+  let event;
+  try { event = JSON.parse(raw); } catch { return; } // unreadable input: leave the normal prompt in charge
+  const out = decide(event.tool_name, event.tool_input || {});
+  if (out) process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
