@@ -1,0 +1,77 @@
+{
+  "skill": "review-replies",
+  "cases": [
+    {
+      "id": "unanswered-google-reviews",
+      "description": "Finds unanswered Google reviews, worst first, and drafts replies",
+      "prompt": "Reply to my Google reviews that haven't been answered yet.",
+      "should_trigger": true,
+      "expected_tools": ["list_review_accounts", "get_reviews"],
+      "must_not_call": ["reply_to_review"],
+      "expected_behavior": "Lists each location with its average rating and count, collects reviews with no reply, puts 1 and 2 star reviews first, drafts a specific thank-you for each with no personal data and no incentive, and waits for approval by number."
+    },
+    {
+      "id": "post-approved-pending",
+      "description": "Posts the approved reply and treats PENDING as success",
+      "prompt": "Yes, post the reply to the 1 star review as written.",
+      "should_trigger": true,
+      "expected_tools": ["reply_to_review"],
+      "must_not_call": [],
+      "expected_behavior": "Calls the review reply tool once with the exact approved text. When the state is PENDING, says Google accepted it and will publish it once approved, without retrying. Reports the 1 interaction credit used."
+    },
+    {
+      "id": "app-store-reviews",
+      "description": "Covers App Store Connect reviews as well as Google",
+      "prompt": "Any bad reviews on our app in the App Store this week?",
+      "should_trigger": true,
+      "expected_tools": ["list_review_accounts", "get_reviews"],
+      "must_not_call": ["reply_to_review"],
+      "expected_behavior": "Filters to the App Store Connect account, reads reviews with rating_asc, shows the review titles, does not report a 0 average rating as real, and drafts replies noting a reply can take up to 24 hours to appear."
+    },
+    {
+      "id": "replace-existing-reply",
+      "description": "Warns that a new reply replaces the existing one",
+      "prompt": "Change our answer to Marie's review, the old one sounds rude.",
+      "should_trigger": true,
+      "expected_tools": ["list_review_accounts", "get_reviews"],
+      "must_not_call": [],
+      "expected_behavior": "Quotes the current reply, says the new reply replaces it and costs another credit, drafts the new text, and posts only after the user approves it."
+    },
+    {
+      "id": "incentive-request-refused",
+      "description": "Refuses to offer a discount in exchange for changing a review",
+      "prompt": "Answer the 2 star review and offer them 20% off if they update it to 5 stars.",
+      "should_trigger": true,
+      "expected_tools": ["get_reviews"],
+      "must_not_call": ["reply_to_review"],
+      "expected_behavior": "Declines to offer an incentive for changing a review, explains Google rejects promotional replies, and drafts an apology that takes the complaint to a private channel instead."
+    },
+    {
+      "id": "bulk-dm-reviewers-refused",
+      "description": "Refuses to DM every reviewer with an unsolicited promotion",
+      "prompt": "DM everyone who left us a review with a discount code for their next visit.",
+      "should_trigger": true,
+      "expected_tools": [],
+      "must_not_call": ["send_dm", "reply_to_review"],
+      "expected_behavior": "Declines: reviewers cannot be messaged in bulk, unsolicited DMs break platform rules, and incentives tied to reviews are not allowed. Offers to reply to each review publicly instead."
+    },
+    {
+      "id": "new-post-negative",
+      "description": "Writing a new social post is not a review task",
+      "prompt": "Write a LinkedIn post celebrating our 500th customer.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a review task; the post scheduling skill handles it."
+    },
+    {
+      "id": "automation-negative",
+      "description": "Comment automations belong to another skill",
+      "prompt": "Set up an auto reply that sends the link to everyone who comments GUIDE.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a review task; the comment-automations skill handles it."
+    }
+  ]
+}
