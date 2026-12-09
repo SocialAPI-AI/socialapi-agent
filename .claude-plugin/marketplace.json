@@ -1,0 +1,21 @@
+{
+  "name": "socialapi",
+  "owner": {
+    "name": "SocialAPI",
+    "url": "https://social-api.ai"
+  },
+  "metadata": {
+    "description": "SocialAPI plugins for Claude Code",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "socialapi",
+      "source": "./",
+      "description": "Schedule and publish social media posts, answer comments, DMs and reviews, and report on results across Instagram, TikTok, LinkedIn, X and more.",
+      "version": "1.1.0",
+      "category": "productivity",
+      "homepage": "https://social-api.ai"
+    }
+  ]
+}

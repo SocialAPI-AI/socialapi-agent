@@ -1,0 +1,35 @@
+{
+  "name": "socialapi-agent",
+  "version": "1.1.0",
+  "private": true,
+  "description": "SocialAPI agent skills and plugin manifests for Claude Code, Codex, ChatGPT, Cursor, Copilot, Gemini CLI, Antigravity and more.",
+  "license": "MIT",
+  "author": "SocialAPI",
+  "homepage": "https://social-api.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SocialAPI-AI/socialapi-agent.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "agent-skills",
+    "mcp",
+    "social-media"
+  ],
+  "type": "module",
+  "main": "plugins/dsh-socialapi/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./plugins/dsh-socialapi/cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/check.mjs && node --test \"test/*.test.mjs\"",
+    "build": "node scripts/build.mjs",
+    "snapshot-tools": "node scripts/snapshot-tools.mjs"
+  }
+}
