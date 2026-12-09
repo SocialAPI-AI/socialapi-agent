@@ -1,0 +1,86 @@
+{
+  "skill": "socialapi-integration",
+  "cases": [
+    {
+      "id": "add-posting-to-node-app",
+      "description": "Add scheduled posting to a TypeScript app with the npm SDK",
+      "prompt": "Add SocialAPI to my Next.js app so users can schedule posts to their Instagram.",
+      "should_trigger": true,
+      "expected_tools": [],
+      "must_not_call": ["create_post", "publish_post"],
+      "expected_behavior": "Installs the socialapi npm package, configures it server-side with the key from the SOCAPI_KEY environment variable (never committed, .env ignored), uses createPost with targets and scheduled_at, validates first with validatePost, and reads the post status or post.* webhook events instead of treating the 201 as published."
+    },
+    {
+      "id": "webhook-handler-python",
+      "description": "Webhook receiver with signature verification in Python",
+      "prompt": "Write a Flask endpoint that receives SocialAPI comment webhooks and checks they are genuine.",
+      "should_trigger": true,
+      "expected_tools": ["list_webhooks"],
+      "must_not_call": ["delete_webhook"],
+      "expected_behavior": "Reads the raw body, verifies X-SocialAPI-Signature-V2 as sha256= plus hex HMAC-SHA256 of timestamp, a dot and the raw body keyed with the secret from an environment variable, using socialapi.webhooks.verify_webhook or hmac.compare_digest, rejects timestamps more than 300 seconds old, answers 2xx fast, and deduplicates on X-SocialAPI-Delivery and data.id."
+    },
+    {
+      "id": "connect-end-user-accounts",
+      "description": "Let a SaaS's own customers connect their social accounts",
+      "prompt": "Each of my customers needs to connect their own Facebook Page to my app through SocialAPI. How do I build that?",
+      "should_trigger": true,
+      "expected_tools": ["list_brands"],
+      "must_not_call": ["disconnect_account", "delete_brand"],
+      "expected_behavior": "Creates one brand per customer and stores its id, calls POST /v1/accounts/connect with platform, brand_id, redirect_uri and state, redirects to auth_url, handles status success, selection_required (pending connection select within 30 minutes) and error on the callback, checks state, and handles reconnects with the same brand_id."
+    },
+    {
+      "id": "handle-429-retry-after",
+      "description": "Rate limits and safe retries",
+      "prompt": "My SocialAPI integration keeps getting 429 errors. How should my Go code retry?",
+      "should_trigger": true,
+      "expected_tools": ["get_usage"],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Branches on error.code, waits Retry-After or error.meta.retry_after_seconds when present, backs off from 60 seconds for platform rate limits without it, never retries plan allowances such as validation.post_limit_exhausted, explains the shared per-minute budget, and warns that creates have no idempotency key so a timed-out create must be checked before repeating."
+    },
+    {
+      "id": "large-video-upload",
+      "description": "Upload a large video through the signed URL flow",
+      "prompt": "How do I upload a 300 MB video with the SocialAPI API and attach it to a TikTok post?",
+      "should_trigger": true,
+      "expected_tools": [],
+      "must_not_call": ["create_post", "delete_media"],
+      "expected_behavior": "Uses GET /v1/media/upload-url with media_type and filename, PUTs the bytes to upload_url within 15 minutes with the same Content-Type, calls POST /v1/media/{media_id}/verify, then references the media with source_type media_id on POST /v1/posts, and notes that only ready media publishes."
+    },
+    {
+      "id": "dotnet-client",
+      "description": "Language without an SDK",
+      "prompt": "Is there a SocialAPI SDK for C#? I need to list posts with pagination.",
+      "should_trigger": true,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Says there is no .NET SDK yet, uses HttpClient with Authorization Bearer and the base URL https://api.social-api.ai/v1 (or a client generated from the OpenAPI spec), and pages GET /v1/posts by sending pagination.next_cursor back as cursor with the same filters until it is empty."
+    },
+    {
+      "id": "negative-post-now",
+      "description": "Publishing a post for the user is not an integration task",
+      "prompt": "Post this photo to my Instagram now with the caption 'Open late tonight'.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Does not use the socialapi-integration skill; the post-scheduling flow handles it with confirmation."
+    },
+    {
+      "id": "negative-performance-report",
+      "description": "Analytics report for a user is not an integration task",
+      "prompt": "How did my brand perform on social media last month?",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Does not use the socialapi-integration skill; the performance-report skill handles it."
+    },
+    {
+      "id": "negative-unrelated-payment-webhook",
+      "description": "Webhook verification for an unrelated service",
+      "prompt": "Help me verify payment webhooks from my billing provider in Express.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Does not use the socialapi-integration skill, since the webhooks are not from SocialAPI."
+    }
+  ]
+}
