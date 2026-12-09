@@ -46,6 +46,16 @@ test('delete_post asks and says it cannot be undone', () => {
   assertAsk(run('social_api_delete_post', { post_id: 'post_42' }), 'Delete', 'post_42', 'cannot be undone');
 });
 
+test('update_post always asks, since the hook cannot see whether the post is live', () => {
+  assertAsk(run('mcp__socialapi__social_api_update_post', { post_id: 'post_5', text: 'New text' }), 'post_5', 'New text');
+  assertAsk(run('mcp__socialapi__social_api_update_post', { post_id: 'post_5' }), 'post_5');
+});
+
+test('delete_queue and update_account_permissions ask', () => {
+  assertAsk(run('mcp__socialapi__social_api_delete_queue', { queue_id: 'q_1' }), 'q_1', 'cannot be undone');
+  assertAsk(run('mcp__socialapi__social_api_update_account_permissions', { account_id: 'acc_3' }), 'acc_3', 'deletes');
+});
+
 test('reads and checks pass untouched', () => {
   assert.equal(run('mcp__socialapi__social_api_list_accounts'), null);
   assert.equal(run('mcp__socialapi__social_api_validate_post', { text: 'x', publish_now: true }), null);

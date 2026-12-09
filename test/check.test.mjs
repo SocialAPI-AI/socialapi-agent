@@ -85,3 +85,8 @@ test('the socialapi skill must list every tool the hook confirms', () => {
   const evals = JSON.stringify({ ...EVALS, skill: 'socialapi' });
   assertFails(makeRepo({ 'skills/socialapi/SKILL.md': core, 'evals/socialapi.json': evals }), /Confirm first.*reply_to_comment/);
 });
+
+test('Antigravity mcp_config.json must point at the SocialAPI server', () => {
+  assertFails(makeRepo({ 'mcp_config.json': null }), /mcp_config\.json/);
+  assertFails(makeRepo({ 'mcp_config.json': '{"mcpServers":{"socialapi":{"url":"https://example.com/mcp"}}}' }), /mcp_config\.json.*url/);
+});

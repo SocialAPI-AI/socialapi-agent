@@ -1,6 +1,6 @@
 // Builds a throwaway package in a temp folder: the real manifests, hook and scripts, plus one
 // fixture skill and its evals, so tests do not depend on the skills other Tasks write.
-import { cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { CONFIRM_FIRST } from '../hooks/confirm.mjs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const COPY = [
-  'plugin.json', 'mcp.json', '.mcp.json', '.claude-plugin', '.agents', '.cursor-plugin',
+  'plugin.json', 'mcp.json', '.mcp.json', 'mcp_config.json', '.claude-plugin', '.agents', '.cursor-plugin',
   '.antigravity-plugin', 'gemini-extension.json', 'package.json', 'hooks', 'assets', 'CHANGELOG.md', 'LICENSE',
 ];
 
@@ -52,7 +52,7 @@ export function makeRepo(files = {}) {
     'evals/sample-skill.json': JSON.stringify(EVALS, null, 2),
   };
   for (const [p, body] of Object.entries({ ...base, ...files })) {
-    if (body === null) continue; // null removes a base file
+    if (body === null) { rmSync(join(dir, p), { recursive: true, force: true }); continue; } // null removes the file
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), body);
   }

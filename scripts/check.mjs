@@ -12,7 +12,7 @@ export const VERSION_MANIFESTS = [
 ];
 export const PLUGIN_MANIFESTS = VERSION_MANIFESTS.slice(1);
 export const MARKETPLACES = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json'];
-export const MCP_FILES = ['mcp.json', '.mcp.json', 'gemini-extension.json'];
+export const MCP_FILES = ['mcp.json', '.mcp.json', 'mcp_config.json', 'gemini-extension.json'];
 export const MCP_URL = 'https://api.social-api.ai/mcp';
 import { VERB } from './snapshot-tools.mjs';
 const TOOL_VERBS = new RegExp(`^${VERB}`);

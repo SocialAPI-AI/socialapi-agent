@@ -14,6 +14,7 @@ export const CONFIRM_FIRST = {
   reply_to_review: 'Reply publicly to a review',
   reply_to_mention: 'Reply publicly to a mention',
   create_post: 'Publish or schedule a post',
+  update_post: 'Change a post that may already be scheduled or live',
   publish_post: 'Publish a post now',
   retry_post: 'Retry publishing a failed post',
   create_automation: 'Create an automation that replies to people',
@@ -30,6 +31,8 @@ export const CONFIRM_FIRST = {
   delete_webhook: `Delete a webhook. ${IRREVERSIBLE}`,
   revoke_key: `Revoke an API key. ${IRREVERSIBLE}`,
   revoke_invite: `Revoke an invite link. ${IRREVERSIBLE}`,
+  delete_queue: `Delete a posting queue. ${IRREVERSIBLE}`,
+  update_account_permissions: 'Change an account\'s permissions; removing one deletes the data it covers at once, and adding it back does not restore it',
 };
 
 // Input fields that say what the call acts on, in the order they are shown.

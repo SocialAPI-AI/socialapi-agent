@@ -35,7 +35,7 @@ Every command below installs from this repository, `SocialAPI-AI/socialapi-agent
 | Gemini CLI | `gemini extensions install https://github.com/SocialAPI-AI/socialapi-agent` |
 | Antigravity | `agy plugin install https://github.com/SocialAPI-AI/socialapi-agent` |
 | OpenClaw | `openclaw plugins install git:github.com/SocialAPI-AI/socialapi-agent` |
-| DeepSeek Harness | `dsh plugin install socialapi`, which installs the SocialAPI entry kept in the harness's plugin catalog under `plugins/dsh-socialapi`. |
+| DeepSeek Harness | Install from this repo, see `plugins/dsh-socialapi/README.md`. |
 | Any skills host (`npx skills`) | `npx skills add SocialAPI-AI/socialapi-agent` |
 | GitHub CLI | `gh skill install SocialAPI-AI/socialapi-agent --all` |
 
@@ -57,8 +57,8 @@ Without MCP tools but with a shell, the skills follow the socialapi skill's CLI 
 ## Safety model
 
 - The agent reads, drafts and validates freely. Drafts reach nobody.
-- Before anything that reaches people or goes public (a reply, a DM, a published or scheduled post, a retry, an automation) the agent shows you the exact text, the target and the time and waits for your yes.
-- Before anything that cannot be undone (deleting a post, comment, media file, brand, automation, webhook or key, unpublishing a post, disconnecting an account, revoking an invite) the agent names what disappears and waits for your yes.
+- Before anything that reaches people or goes public (a reply, a DM, a published, scheduled or queued post, an edit to a post, a retry, an automation) the agent shows you the exact text, the target and the time and waits for your yes.
+- Before anything that cannot be undone (deleting a post, comment, media file, brand, automation, webhook, queue or key, unpublishing a post, disconnecting an account, revoking an invite, removing an account permission, which deletes the data it covered) the agent names what disappears and waits for your yes.
 - In Claude Code the plugin also enforces this with a hook: `hooks/confirm.mjs` makes Claude Code ask you before each of those tool calls, naming the action and its target. It needs Node.js. Without Node the hook cannot run, and Claude Code's normal permission prompt for MCP tools still applies.
 - The agent never invents accounts, posts, comments, reviews or numbers. It only reaches accounts you connected.
 
