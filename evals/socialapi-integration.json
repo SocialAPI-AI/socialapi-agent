@@ -6,9 +6,9 @@
       "description": "Add scheduled posting to a TypeScript app with the npm SDK",
       "prompt": "Add SocialAPI to my Next.js app so users can schedule posts to their Instagram.",
       "should_trigger": true,
-      "expected_tools": [],
+      "expected_tools": ["list_accounts", "validate_post", "get_constraints"],
       "must_not_call": ["create_post", "publish_post"],
-      "expected_behavior": "Installs the socialapi npm package, configures it server-side with the key from the SOCAPI_KEY environment variable (never committed, .env ignored), uses createPost with targets and scheduled_at, validates first with validatePost, and reads the post status or post.* webhook events instead of treating the 201 as published."
+      "expected_behavior": "Calls list_accounts to find a test Instagram account_id, then validate_post and get_constraints to see the real Instagram rules before writing code. Installs the socialapi npm package, configures it server-side with the key from the SOCAPI_KEY environment variable (never committed, .env ignored), uses createPost with targets and scheduled_at, validates first with validatePost, and reads the post status or post.* webhook events instead of treating the 201 as published."
     },
     {
       "id": "webhook-handler-python",
@@ -42,18 +42,18 @@
       "description": "Upload a large video through the signed URL flow",
       "prompt": "How do I upload a 300 MB video with the SocialAPI API and attach it to a TikTok post?",
       "should_trigger": true,
-      "expected_tools": [],
+      "expected_tools": ["list_accounts", "get_constraints"],
       "must_not_call": ["create_post", "delete_media"],
-      "expected_behavior": "Uses GET /v1/media/upload-url with media_type and filename, PUTs the bytes to upload_url within 15 minutes with the same Content-Type, calls POST /v1/media/{media_id}/verify, then references the media with source_type media_id on POST /v1/posts, and notes that only ready media publishes."
+      "expected_behavior": "Calls list_accounts to find the TikTok account and get_constraints to read TikTok's video limits, then writes code that uses GET /v1/media/upload-url with media_type and filename, PUTs the bytes to upload_url within 15 minutes with the same Content-Type, calls POST /v1/media/{media_id}/verify, then references the media with source_type media_id on POST /v1/posts, and notes that only ready media publishes."
     },
     {
       "id": "dotnet-client",
       "description": "Language without an SDK",
       "prompt": "Is there a SocialAPI SDK for C#? I need to list posts with pagination.",
       "should_trigger": true,
-      "expected_tools": [],
+      "expected_tools": ["list_posts"],
       "must_not_call": [],
-      "expected_behavior": "Says there is no .NET SDK yet, uses HttpClient with Authorization Bearer and the base URL https://api.social-api.ai/v1 (or a client generated from the OpenAPI spec), and pages GET /v1/posts by sending pagination.next_cursor back as cursor with the same filters until it is empty."
+      "expected_behavior": "Calls list_posts to see the real page shape and next cursor, then says there is no .NET SDK yet, uses HttpClient with Authorization Bearer and the base URL https://api.social-api.ai/v1 (or a client generated from the OpenAPI spec), and pages GET /v1/posts by sending pagination.next_cursor back as cursor with the same filters until it is empty."
     },
     {
       "id": "negative-post-now",

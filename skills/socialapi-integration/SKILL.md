@@ -10,6 +10,21 @@ Every SocialAPI MCP tool name ends with the short name used in these skills, suc
 
 Write code only against endpoints, fields, headers and SDK functions that exist. Every fact here comes from the SocialAPI docs (docs.social-api.ai), the API source and the SDK repositories. When you need an endpoint this skill does not name, look it up in the API reference or in the OpenAPI spec (`api-reference/openapi.json` in the public SocialAPI-AI/docs repository) before you write the call. Never invent an endpoint, a field or an SDK method, and never invent test data that pretends to be a real account.
 
+## Look at real data before writing code
+
+When the SocialAPI MCP tools (or the CLI) are available, make free read calls first so the code matches real ids and response shapes:
+
+| Before you write | Call |
+|---|---|
+| Code that targets accounts or brands | `list_accounts`, `list_brands` (real `account_id` and `brand_id` for a test) |
+| A publishing call | `validate_post` with the body you plan to send, and `get_constraints` for the platform's text and media limits |
+| A media upload | `get_constraints` for the platform's file types and sizes |
+| A list with pagination | `list_posts` (or the matching list tool) to see the page and its next cursor |
+| A webhook handler | `list_webhooks` to see the endpoints already registered |
+| Rate-limit or allowance handling | `get_usage` for the plan's remaining posts and interactions |
+
+These reads cost no credit. Do not call tools that publish, send or delete while building: tests run against code, not against the user's live accounts.
+
 ## Rules that are never broken
 
 1. **The key lives on the server.** Read it from an environment variable (the docs use `SOCAPI_KEY`) or a secret manager. Never hard-code it, never commit it, never ship it in a browser or mobile bundle. Add `.env` to `.gitignore` and put a `SOCAPI_KEY=` placeholder in `.env.example`.
