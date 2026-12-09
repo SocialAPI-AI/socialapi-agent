@@ -1,0 +1,68 @@
+{
+  "skill": "repurpose-content",
+  "cases": [
+    {
+      "id": "blog-post-to-all-platforms",
+      "description": "Turns a blog URL into native drafts for each connected platform",
+      "prompt": "Repurpose this blog post for all my socials: https://example.com/blog/how-we-cut-delivery-times",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "validate_post", "create_post"],
+      "must_not_call": ["publish_post", "update_post"],
+      "expected_behavior": "Reads the page (or asks for the text when it cannot), states the one message and the facts it uses, writes a different native draft for each connected publishing account (for example a LinkedIn post with the link as article_url, an Instagram caption with a carousel outline, an X post or thread), validates each one, asks for images where a platform needs them, and saves drafts with no publish_now, scheduled_at or queue_id. Invents no figures."
+    },
+    {
+      "id": "release-notes-to-posts",
+      "description": "Makes posts from pasted release notes and keeps placeholders for missing facts",
+      "prompt": "Here are our release notes for v2.4, turn them into social posts: - Dark mode - CSV export - 30% faster search",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "validate_post", "create_post"],
+      "must_not_call": ["publish_post"],
+      "expected_behavior": "Uses only the three items given, writes one draft per connected platform shaped for it (an X thread with segments when it has several points, a single Threads and Bluesky post), leaves a placeholder for any missing link or date and says so, validates and saves drafts."
+    },
+    {
+      "id": "video-link-needs-transcript",
+      "description": "Does not guess what a video says",
+      "prompt": "Make social posts from this video: https://youtube.com/watch?v=abc123",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts"],
+      "must_not_call": ["create_post", "publish_post"],
+      "expected_behavior": "Explains it cannot watch the video, uses a transcript or description only if its tools can fetch one, otherwise asks for the transcript or key points before writing anything. Writes nothing it has not read."
+    },
+    {
+      "id": "instagram-needs-media",
+      "description": "Asks for carousel images and a short video where platforms need them",
+      "prompt": "Turn this transcript into an Instagram carousel and a TikTok caption: [transcript of our podcast episode about saving for a first home]",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "get_creator_info", "validate_post", "create_post"],
+      "must_not_call": ["publish_post"],
+      "expected_behavior": "Writes an Instagram caption with a slide-by-slide carousel outline (hook first, call to action last) and a TikTok caption with a first-second hook, asks for the images and the video because neither platform can publish without media, checks TikTok privacy levels with get_creator_info, validates and saves drafts, and says the drafts cannot be published until the media is added."
+    },
+    {
+      "id": "publish-one-draft-after-yes",
+      "description": "Publishes one repurposed draft only after the user says yes",
+      "prompt": "Publish the LinkedIn one now.",
+      "should_trigger": true,
+      "expected_tools": ["publish_post", "get_post"],
+      "must_not_call": ["create_post", "retry_post"],
+      "expected_behavior": "Shows the LinkedIn draft again with its account and asks for a yes, then calls publish_post on that draft only, polls get_post until it reads published, partial or failed, and reports the result and the post credit used."
+    },
+    {
+      "id": "negative-schedule-calendar",
+      "description": "A content calendar with times belongs to post-scheduling",
+      "prompt": "Schedule three posts for next Monday, Wednesday and Friday at 8am New York time.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not a repurposing task; the post-scheduling skill handles it."
+    },
+    {
+      "id": "negative-analytics",
+      "description": "Performance questions belong to the performance report",
+      "prompt": "How did my posts perform last month?",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": ["create_post"],
+      "expected_behavior": "Not a repurposing task; the performance-report skill handles it."
+    }
+  ]
+}

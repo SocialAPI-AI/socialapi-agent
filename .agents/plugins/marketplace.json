@@ -1,0 +1,20 @@
+{
+  "name": "socialapi",
+  "interface": {
+    "displayName": "SocialAPI"
+  },
+  "plugins": [
+    {
+      "name": "socialapi",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
