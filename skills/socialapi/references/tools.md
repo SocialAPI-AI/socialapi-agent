@@ -132,7 +132,7 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 |---|---|
 | `list_review_accounts` | Google Business Profile and App Store Connect accounts, each with its rating summary and status. Optional `platform`. |
 | `get_reviews` | `account_id`, `order` (`newest`, `rating_asc`, `rating_desc`). An account whose platform has no reviews returns `account.platform_unsupported`. |
-| `reply_to_review` | `account_id`, `review_id`, `text` up to 2200 characters. Returns the reply id and `state` (`PENDING`, `APPROVED` or `REJECTED` on Google). A review has one business reply: replying again replaces it. App Store responses can take 24 hours to appear. 1 interaction credit. |
+| `reply_to_review` | `account_id`, `review_id`, `text` up to 2200 characters. Returns `reply_id` and `state` (`PENDING`, `APPROVED` or `REJECTED` on Google). A review has one business reply: replying again replaces it. App Store responses can take 24 hours to appear. 1 interaction credit. |
 | `get_mentions` | Posts and comments by others that mention or tag the account. Optional `since`. Rows carry `id` (`sapi_mnt_...`), `author`, `content`, `permalink`, `received_at`. |
 | `reply_to_mention` | `account_id`, `media_id` (the mention `id` or the post it is on), `comment_id` only when the mention is inside a comment, `text` (up to 2200 characters on Instagram and Facebook, the platform's post length on Threads and Bluesky). Not on X. 1 interaction credit. |
 | `list_instagram_stories` | The account's stories still live, each expiring about 24 hours after posting. |
@@ -155,7 +155,7 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 
 `create_post` fields:
 - `text` is always sent; it may be `""` when every target sets its own. Also `title` (YouTube, and the title of a LinkedIn document), `media`, `visibility` (`public` default, `private`, `unlisted`), `first_comment`.
-- `"publish_now": true` publishes, `scheduled_at` schedules, `queue_id` takes a Queue's earliest free time, none of them saves a draft. `queue_id` cannot be combined with the other two.
+- `publish_now: true` publishes, `scheduled_at` schedules, `queue_id` takes a Queue's earliest free time, none of them saves a draft. `queue_id` cannot be combined with the other two.
 - `stagger`: `{min_seconds, max_seconds}` (at most 86400) publishes the targets one after another in listed order; needs immediate publishing or `scheduled_at`.
 - `targets[]`: `account_id`, plus `page_id` or `board_id`, and per-target overrides of `text`, `title`, `media`, `first_comment`, `visibility`, `scheduled_at`, `platform_data`.
 - `segments[]`: follow-up posts chained after the main one as an X thread. Other platforms ignore them.
@@ -232,7 +232,7 @@ Example, private reply with a link to anyone commenting "link":
    "actions": [{"type": "private_reply", "private_reply": {"texts": ["Here you go: https://example.com"]}}]}]}
 ```
 
-Instead of steps, `follow_gate` (Instagram, comment trigger) builds a three-step gate; send it with `"steps": []`. It sends a private reply with a button, then the link if the person follows the account, or a follow-first message with a retry button. Its fields are `keywords`, `opening_texts`, `button_title`, `link_texts`, `not_following_texts` and the retry button title (`"retry_button_title"`), with button titles up to 20 characters.
+Instead of steps, `follow_gate` (Instagram, comment trigger) builds a three-step gate; send it with `"steps": []`. It sends a private reply with a button, then the link if the person follows the account, or a follow-first message with a retry button. Its fields are `keywords`, `opening_texts`, `button_title`, `link_texts`, `not_following_texts` and `retry_button_title`, with button titles up to 20 characters.
 
 ## Webhooks (9)
 

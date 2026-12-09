@@ -94,7 +94,7 @@ A Queue is a brand's weekly list of posting times in one IANA timezone. `create_
 
 ## Publishing
 
-- `create_post` always takes `text` and one entry in `targets` per account, with `page_id` for a specific Facebook Page (`list_account_pages`) and `board_id` on every Pinterest target (`list_pinterest_boards` gives the board ids). `"publish_now": true` publishes, `scheduled_at` (RFC3339 with offset) schedules, `queue_id` queues, none of them saves a free draft. `publish_post` publishes a draft or a scheduled post now.
+- `create_post` always takes `text` and one entry in `targets` per account, with `page_id` for a specific Facebook Page (`list_account_pages`) and `board_id` on every Pinterest target (`list_pinterest_boards` gives the board ids). `publish_now: true` publishes, `scheduled_at` (RFC3339 with offset) schedules, `queue_id` queues, none of them saves a free draft. `publish_post` publishes a draft or a scheduled post now.
 - `stagger` (`min_seconds`, `max_seconds`) spreads the targets one after another instead of publishing them all at once; it needs immediate publishing or `scheduled_at`.
 - TikTok: call `get_creator_info` first and use a privacy level it lists.
 - Publishing finishes in the background: the call returns status `publishing`. Check `get_post` until it reads `published`, `partial` or `failed` before saying it worked. A target still `publishing` is not a failure: do not retry it, it may already be live. `retry_post` resends the failed targets of a `failed` or `partial` post.
@@ -122,7 +122,7 @@ One interaction credit: `reply_to_comment`, `send_dm`, `reply_to_review`, `reply
 - Every request to the MCP server counts against one per-minute budget for the whole SocialAPI account, shared by every key and every agent: 60 requests a minute with 0 to 2 connected accounts, 600 with 3 to 2,000, 1,200 above. Do not fan out hundreds of calls at once; page with `limit: 100` instead.
 - Posting caps per account (or per Facebook Page or Pinterest board): 25 an hour on every platform but Pinterest, and per 24 hours 45 on Instagram, 100 on Facebook, 250 on Threads, 15 on TikTok, 1,000 per Pinterest board, 50 elsewhere. An immediate publish past a cap is refused as a whole; a scheduled post is never failed by a cap, it goes out late.
 - Replies and DMs from one Instagram account, Facebook Page or WhatsApp number have their own pace (`messaging.velocity_limit`) and a daily limit on how many different people are messaged (`messaging.recipient_limit`).
-- On `ratelimit.exceeded`, `publishing.velocity_limit`, `messaging.*`, `platform.<name>.rate_limit` or `platform.<name>.throttled`, wait the seconds the error gives (`"retry_after_seconds"`, or 60 when absent), then retry once. A request refused by one of these codes sent nothing and spent no credit. `get_account_limits` shows the quota a platform itself reports for one account.
+- On `ratelimit.exceeded`, `publishing.velocity_limit`, `messaging.*`, `platform.<name>.rate_limit` or `platform.<name>.throttled`, wait the seconds the error gives (`retry_after_seconds`, or 60 when absent), then retry once. A request refused by one of these codes sent nothing and spent no credit. `get_account_limits` shows the quota a platform itself reports for one account.
 
 ## Repeating a call
 
@@ -135,10 +135,10 @@ No SocialAPI tool takes an idempotency key, so a repeated call does the thing ag
 
 ## Confirm first
 
-Reads, drafts (`create_post` without immediate publishing or `scheduled_at`), `validate_post` and `get_constraints` never need confirmation.
+Reads, drafts (`create_post` without `publish_now`, `scheduled_at` or `queue_id`), `validate_post` and `get_constraints` never need confirmation.
 
-- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` with `"publish_now": true` or `scheduled_at`, `publish_post`, `retry_post`, `create_automation` and `update_automation`.
-- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key` and `revoke_invite`.
+- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` (when `publish_now` is true, `scheduled_at` is set on the post or on any `targets` entry, or `queue_id` is set), `publish_post`, `retry_post`, `update_post` (on a scheduled or published post), `create_automation` and `update_automation`.
+- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key`, `revoke_invite`, `delete_queue` and `update_account_permissions` (removing a permission deletes the data it covered).
 
 A yes covers the exact text, target and time shown. Any change needs a new yes. Never send the same message to many people who did not write first.
 
