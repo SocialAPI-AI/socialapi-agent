@@ -1,13 +1,35 @@
-# The socialapi bundle patch: one row that connects the SocialAPI MCP server
-# (https://api.social-api.ai/mcp, Bearer key from SOCIALAPI_API_KEY) and registers
-# the socialapi skill. To change the env var name or the endpoint, restate the row
-# in your profile's cordis.patch.yml with a config, for example:
+# The layer this bundle adds to a dsh profile that lists it. Two rows.
 #
-# - id: socialapi
-#   name: dsh-socialapi
-#   config:
-#     apiKeyEnv: ACME_SOCIALAPI_KEY
-#     url: https://api.social-api.ai/mcp
+# `socialapi-skills` serves every skill in the repository's skills/ folder on
+# ctx.skills (plugins/dsh-socialapi/index.js). It needs no key, so it is always on.
+#
+# `socialapi-mcp` connects the SocialAPI MCP server and registers its tools as
+# mcp__socialapi__social_api_*. dsh's MCP client sends static headers and runs no
+# OAuth, so without a key every call would fail: the row is DISABLED until
+# SOCIALAPI_API_KEY is set. The expression is evaluated at boot, so a key set
+# afterwards needs a dsh restart.
+#
+# The key is never written here. With expandTemplates, @deepseek-ai/dsh-mcp-client
+# resolves ${credential:SOCIALAPI_API_KEY} through the harness's credentials
+# provider when it connects, and redacts the value from its diagnostics.
+#
+# To use another env var name or endpoint, restate the socialapi-mcp row in your
+# own profile patch (a row's config is replaced as a whole), changing the name in
+# both `disabled` and `Authorization`, and `url`.
+
 - insert:
-    - id: socialapi
-      name: dsh-socialapi
+    - id: socialapi-skills
+      name: socialapi-agent
+
+    # The expression may NOT begin with `!`: YAML reads a second `!` after the
+    # `!!js` tag as another tag and the whole layer fails to parse.
+    - id: socialapi-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js (process.env.SOCIALAPI_API_KEY ?? '') === ''
+      config:
+        serverName: socialapi
+        transport: streamable-http
+        url: https://api.social-api.ai/mcp
+        expandTemplates: true
+        headers:
+          Authorization: 'Bearer ${credential:SOCIALAPI_API_KEY}'

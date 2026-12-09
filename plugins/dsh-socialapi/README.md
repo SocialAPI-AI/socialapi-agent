@@ -1,76 +1,66 @@
 # SocialAPI for DeepSeek Harness
 
-This plugin bundle connects a DeepSeek Harness profile to [SocialAPI](https://social-api.ai): the agent can schedule and publish posts, read and answer comments, DMs, mentions and reviews, and report on accounts across Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest, Google Business Profile, X, Threads, Bluesky and more.
-
-It adds one row, `socialapi`, which does two things:
-
-- It connects the SocialAPI MCP server at `https://api.social-api.ai/mcp` over Streamable HTTP, through the harness's own MCP client plugin (`@deepseek-ai/dsh-mcp-client`). Its tools appear as `mcp__socialapi__social_api_<tool>`, for example `mcp__socialapi__social_api_list_accounts`.
-- It registers the `socialapi` skill: how to use those tools safely (what needs your confirmation first), platform rules and a writing guide per platform.
+This bundle connects a DeepSeek Harness (`dsh`) profile to [SocialAPI](https://social-api.ai): the agent can schedule and publish posts, read and answer comments, DMs, mentions and reviews, and report on accounts across Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest, Google Business Profile, X, Threads, Bluesky and more.
 
 ## Install
 
-The package is not published on npm. Install it from a checkout of this repository:
-
 ```sh
-git clone https://github.com/SocialAPI-AI/socialapi-agent.git
-cd socialapi-agent
-dsh plugin --profile <name> add -w ./plugins/dsh-socialapi
+dsh plugin --profile <name> add github:SocialAPI-AI/socialapi-agent
+export SOCIALAPI_API_KEY=<your key>     # create one in the SocialAPI dashboard
+dsh --profile <name>
 ```
 
-The profile needs the harness's MCP client and skill plugins (`@deepseek-ai/dsh-mcp-client` and `@deepseek-ai/dsh-skill`), which the shipped profiles include.
+dsh installs the repository from source: there is no build step and nothing to publish. The repository's root `package.json` declares the bundle (`dsh.bundle.patch`), which points at this folder's `cordis.patch.yml`.
 
-## API key
+## What it adds
 
-Create an API key in the SocialAPI dashboard, then make it available as `SOCIALAPI_API_KEY`, either in the environment that launches the harness or in the harness's local credentials store (`$DSH_HOME/.env`):
+The layer in `cordis.patch.yml` adds two rows.
 
-```sh
-export SOCIALAPI_API_KEY=<your key>
-```
-
-The key is never written in any configuration. The row sends `Authorization: Bearer ${credential:SOCIALAPI_API_KEY}`, and the MCP client resolves that reference through the harness's credentials provider each time it connects, and removes the value from its logs and error messages. Without the key, the server waits for it and no SocialAPI tools appear.
-
-## Configuration
-
-| Field | Default | Meaning |
+| Row | What it does | When it is on |
 |---|---|---|
-| `apiKeyEnv` | `SOCIALAPI_API_KEY` | Name of the environment variable (or credentials entry) holding the API key |
-| `url` | `https://api.social-api.ai/mcp` | MCP endpoint. Must be `https`, or `http` on `localhost`, `127.0.0.1` or `[::1]` |
+| `socialapi-skills` | Serves every skill in the repository's `skills/` folder: socialapi, inbox-triage, review-replies, comment-automations, post-scheduling, repurpose-content, brand-voice, failed-post-troubleshooting, performance-report and socialapi-integration | Always |
+| `socialapi-mcp` | Connects the SocialAPI MCP server at `https://api.social-api.ai/mcp` over Streamable HTTP. Its tools appear as `mcp__socialapi__social_api_<tool>`, for example `mcp__socialapi__social_api_list_accounts` | When `SOCIALAPI_API_KEY` is set |
 
-To change them, restate the row in your profile's `cordis.patch.yml`:
+dsh's MCP client sends fixed headers and runs no OAuth, so without a key every SocialAPI tool call would fail. The MCP row is therefore disabled until `SOCIALAPI_API_KEY` is set. The check runs when dsh starts: after setting the key, restart dsh. Without the key the skills still load, and the socialapi skill's CLI guide covers the same jobs with the `socialapi` command.
+
+The key is never written in any file. The row sends `Authorization: Bearer ${credential:SOCIALAPI_API_KEY}`, a reference the MCP client resolves through the harness's credentials provider when it connects, and it removes the value from its logs and error messages.
+
+A project or user skill with the same name as one of these skills takes precedence over it.
+
+## Another env var name or endpoint
+
+Restate the `socialapi-mcp` row in your own profile patch. A row's config is replaced as a whole, so restate every field, and change the variable name in both `disabled` and `Authorization`:
 
 ```yaml
-- id: socialapi
-  name: dsh-socialapi
+- id: socialapi-mcp
+  name: '@deepseek-ai/dsh-mcp-client'
+  disabled: !!js (process.env.ACME_SOCIALAPI_KEY ?? '') === ''
   config:
-    apiKeyEnv: ACME_SOCIALAPI_KEY
+    serverName: socialapi
+    transport: streamable-http
     url: https://api.social-api.ai/mcp
+    expandTemplates: true
+    headers:
+      Authorization: 'Bearer ${credential:ACME_SOCIALAPI_KEY}'
 ```
 
-## The skill
-
-The packed plugin carries a copy of the repository's `skills/socialapi` folder, made by the `prepack` script: the same skill every other agent host uses, with its `references/` folder. Nothing in git holds a second copy. Running from a checkout without packing, the plugin reads `../../skills/socialapi` directly.
-
-A project or user skill named `socialapi` takes precedence over the bundled one.
+The `disabled` expression must not begin with `!`: YAML would read it as a second tag and the whole layer would fail to parse.
 
 ## Try it
 
-After installing and setting the key, start a session in that profile and ask:
-
 - "Which social accounts do I have connected?"
 - "Draft a LinkedIn post announcing our new pricing page, but don't publish it."
-- "What came in overnight? Show me comments and DMs that need a reply."
+- "What came in overnight? Show me the comments and DMs that need a reply."
 
 The agent publishes, schedules, replies or deletes only after you confirm the exact text, account and time.
 
 ## Development
 
-```sh
-cd plugins/dsh-socialapi
-npm test     # node:test, with a fake harness context; also packs the plugin (dry run) and checks the copied skill
-npm pack     # builds dsh-socialapi-1.1.0.tgz with skills/socialapi inside
-```
+`index.js` is hand-written ESM with no dependency: it implements the skill provider `list`/`get` contract of `ctx.skills` directly, instead of importing a harness package that would install a second copy next to the host's. The tests use a fake harness context and the fixture skills in `test/fixtures/skills`, so they do not depend on the real skills.
 
-The plugin logic is in `plugin.js` and has no harness imports, so the tests pass it a fake MCP client and a fake context. `index.js` binds it to the real `@deepseek-ai/dsh-mcp-client`.
+```sh
+node --test "plugins/dsh-socialapi/**/*.test.mjs"    # from the repository root
+```
 
 ## License
 
