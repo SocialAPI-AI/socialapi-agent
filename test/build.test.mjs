@@ -42,8 +42,9 @@ test('ChatGPT plugin.json keeps the 1.0.7 keys and identity', () => {
 test('review test cases come from evals and release notes from the changelog', () => {
   const ext = JSON.parse(chatgpt.get('.codex-plugin/plugin.json')).extensions['com.openai'];
   const { positive, negative } = ext.review.test_cases;
-  assert.equal(positive.length, 4);
-  assert.equal(negative.length, 2);
+  assert.equal(positive.length, 4); // the refusal case, with no expected tools, is left out
+  assert.ok(positive.every((c) => c.tools_triggered));
+  assert.equal(negative.length, 2); // nor is it counted as a negative case
   assert.deepEqual(positive[0], {
     description: 'Positive case 1',
     prompt: 'Which accounts are connected? (1)',

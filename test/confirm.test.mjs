@@ -29,6 +29,10 @@ test('create_post with scheduled_at asks and names the time', () => {
   assertAsk(run('mcp__socialapi__social_api_create_post', { text: 'Later', scheduled_at: '2026-12-24T09:00:00Z' }), 'Schedule', '2026-12-24T09:00:00Z');
 });
 
+test('create_post with scheduled_at on a target asks', () => {
+  assertAsk(run('mcp__socialapi__social_api_create_post', { text: 'Per target', targets: [{ account_id: 'a1', scheduled_at: '2026-12-24T09:00:00Z' }] }), 'Schedule', 'a1');
+});
+
 test('create_post into a queue asks, since it publishes at a time the server picks', () => {
   assertAsk(run('mcp__socialapi__social_api_create_post', { text: 'Queued', queue_id: 'default' }), 'queue_id default');
 });

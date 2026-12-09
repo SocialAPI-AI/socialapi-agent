@@ -33,14 +33,16 @@ export function testCases(root) {
   const negative = [];
   for (const f of existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.json')).sort() : []) {
     for (const c of json(root, `evals/${f}`).cases) {
-      if (c.should_trigger) {
+      // A true case with no expected tools (a refusal) is left out: a positive review case
+      // exists to show the app calling its tools, and tools_triggered "" would tell the reviewer nothing.
+      if (c.should_trigger && c.expected_tools.length) {
         positive.push({
           description: c.description,
           prompt: c.prompt,
           tools_triggered: c.expected_tools.map((t) => `social_api_${t}`).join(', '),
           expected_behavior: c.expected_behavior,
         });
-      } else {
+      } else if (!c.should_trigger) {
         negative.push({ description: c.description, prompt: c.prompt });
       }
     }

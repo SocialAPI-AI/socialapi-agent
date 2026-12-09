@@ -104,7 +104,8 @@ function checkEvals(root, name, errors, tools) {
       for (const t of c[k]) if (tools && !tools.has(`social_api_${t}`)) errors.push(`${at}: ${k} names unknown tool "${t}"`);
     }
     if (c?.should_trigger === true) {
-      if (!c.expected_tools?.length) errors.push(`${at}: expected_tools must name the tools a correct answer calls`);
+      // expected_tools may be empty: a refusal case triggers the skill and then calls no tool.
+      if (!Array.isArray(c.expected_tools)) errors.push(`${at}: expected_tools must be an array (empty when a correct answer calls no tool)`);
       if (typeof c.expected_behavior !== 'string' || !c.expected_behavior.trim()) errors.push(`${at}: expected_behavior must be a non-empty string`);
     }
   });

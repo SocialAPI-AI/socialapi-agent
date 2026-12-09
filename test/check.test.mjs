@@ -40,7 +40,8 @@ test('missing eval file fails', () => {
 });
 
 test('eval file that breaks C5 fails', () => {
-  const tooFew = { ...EVALS, cases: EVALS.cases.slice(1) };
+  const tooFew = { ...EVALS, cases: EVALS.cases.slice(2) }; // 3 true cases left
+
   assertFails(makeRepo({ 'evals/sample-skill.json': JSON.stringify(tooFew) }), /should_trigger true/);
   const badId = { ...EVALS, cases: EVALS.cases.map((c, i) => (i ? c : { ...c, id: 'Bad Id' })) };
   assertFails(makeRepo({ 'evals/sample-skill.json': JSON.stringify(badId) }), /id/);
@@ -76,8 +77,15 @@ test('a credential in a manifest fails', () => {
 test('unknown tool name fails, field names do not', () => {
   const body = SKILL.replace('`validate_post`', '`validate_posts`');
   assertFails(makeRepo({ 'skills/sample-skill/SKILL.md': body }), /validate_posts/);
-  const fields = SKILL.replace('`validate_post`', '`account_id` and `publish_now`');
+  const fields = SKILL.replace('`validate_post`', '`account_id`, `publish_now` and `retry_after_seconds`');
   assert.deepEqual(errorsMatching(makeRepo({ 'skills/sample-skill/SKILL.md': fields }), /tool/), []);
+});
+
+test('a true case with no expected tools (a refusal) is valid C5', () => {
+  const refusal = EVALS.cases.find((c) => c.id === 'bulk-dm-refused');
+  assert.deepEqual(refusal.expected_tools, []);
+  assert.equal(refusal.should_trigger, true);
+  assert.deepEqual(check(makeRepo()), []);
 });
 
 test('the socialapi skill must list every tool the hook confirms', () => {
