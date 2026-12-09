@@ -35,7 +35,7 @@ Every command below installs from this repository, `SocialAPI-AI/socialapi-agent
 | Gemini CLI | `gemini extensions install https://github.com/SocialAPI-AI/socialapi-agent` |
 | Antigravity | `agy plugin install https://github.com/SocialAPI-AI/socialapi-agent` |
 | OpenClaw | `openclaw plugins install git:github.com/SocialAPI-AI/socialapi-agent` |
-| DeepSeek Harness | Install from this repo, see `plugins/dsh-socialapi/README.md`. |
+| DeepSeek Harness | `dsh plugin --profile <name> add github:SocialAPI-AI/socialapi-agent` (works once the repo is public, or with GitHub access). The skills work at once. The tools need `SOCIALAPI_API_KEY`, because dsh's MCP client runs no OAuth. Details in [plugins/dsh-socialapi/README.md](https://github.com/SocialAPI-AI/socialapi-agent/blob/main/plugins/dsh-socialapi/README.md). |
 | Any skills host (`npx skills`) | `npx skills add SocialAPI-AI/socialapi-agent` |
 | GitHub CLI | `gh skill install SocialAPI-AI/socialapi-agent --all` |
 

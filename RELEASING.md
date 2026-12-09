@@ -21,4 +21,4 @@
 
 ## Once the repository is public
 
-Add these repository topics so people find it: `agent-skills`, `claude-code-plugin`, `codex-plugin`, `chatgpt-app`, `gemini-cli-extension`, `mcp`, `mcp-server`, `social-media`, `social-media-automation`, `social-media-scheduler`, `instagram`, `tiktok`, `linkedin`.
+Add these repository topics so people find it: `agent-skills`, `claude-code-plugin`, `codex-plugin`, `chatgpt-app`, `gemini-cli-extension`, `dsh-plugin`, `mcp`, `mcp-server`, `social-media`, `social-media-automation`, `social-media-scheduler`, `instagram`, `tiktok`, `linkedin`.

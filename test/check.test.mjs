@@ -90,3 +90,14 @@ test('Antigravity mcp_config.json must point at the SocialAPI server', () => {
   assertFails(makeRepo({ 'mcp_config.json': null }), /mcp_config\.json/);
   assertFails(makeRepo({ 'mcp_config.json': '{"mcpServers":{"socialapi":{"url":"https://example.com/mcp"}}}' }), /mcp_config\.json.*url/);
 });
+
+test('package.json is the DeepSeek Harness package (C8)', () => {
+  const p = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(p.name, 'socialapi-agent');
+  assert.equal(p.private, true);
+  assert.equal(p.type, 'module');
+  assert.equal(p.main, 'plugins/dsh-socialapi/index.js');
+  assert.deepEqual(p.dsh, { bundle: { patch: './plugins/dsh-socialapi/cordis.patch.yml' } });
+  assert.ok(p.keywords.includes('dsh-plugin'));
+  assert.equal(p.dependencies, undefined);
+});

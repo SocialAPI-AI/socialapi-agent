@@ -10,7 +10,20 @@
     "type": "git",
     "url": "git+https://github.com/SocialAPI-AI/socialapi-agent.git"
   },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "agent-skills",
+    "mcp",
+    "social-media"
+  ],
   "type": "module",
+  "main": "plugins/dsh-socialapi/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./plugins/dsh-socialapi/cordis.patch.yml"
+    }
+  },
   "engines": {
     "node": ">=22"
   },
