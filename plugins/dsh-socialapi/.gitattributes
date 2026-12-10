@@ -1,0 +1,2 @@
+# Expected skill bodies are compared byte for byte.
+fixtures/** text eol=lf

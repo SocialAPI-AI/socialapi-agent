@@ -1,0 +1,17 @@
+{
+  "description": "Ask the user before a SocialAPI tool sends a message, publishes, or deletes something",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*__social_api_",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/confirm.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

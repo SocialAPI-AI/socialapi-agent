@@ -1,0 +1,13 @@
+{
+  "text": "We just published our guide to planning a team offsite on a budget: venues, food and the agenda that worked for us.",
+  "targets": [
+    {
+      "account_id": "acc_YOUR_FACEBOOK_PAGE_ACCOUNT_ID",
+      "platform_data": {
+        "link": "https://example.com/blog/offsite-on-a-budget",
+        "cta_type": "LEARN_MORE",
+        "cta_link": "https://example.com/blog/offsite-on-a-budget"
+      }
+    }
+  ]
+}

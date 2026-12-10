@@ -1,0 +1,16 @@
+{
+  "text": "Our 2026 customer report is out. 400 teams told us how they plan, publish and measure social media. Three findings surprised us.",
+  "visibility": "public",
+  "targets": [
+    {
+      "account_id": "acc_YOUR_LINKEDIN_PAGE_ACCOUNT_ID",
+      "platform_data": {
+        "article_url": "https://example.com/reports/2026",
+        "article_title": "The 2026 customer report",
+        "article_description": "How 400 teams plan, publish and measure social media",
+        "cta_label": "DOWNLOAD",
+        "cta_url": "https://example.com/reports/2026"
+      }
+    }
+  ]
+}

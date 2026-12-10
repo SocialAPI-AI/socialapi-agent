@@ -1,0 +1,77 @@
+{
+  "skill": "inbox-triage",
+  "cases": [
+    {
+      "id": "overnight-inbox",
+      "description": "Collects and ranks everything that came in overnight across all accounts",
+      "prompt": "What came in overnight on my social accounts?",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_inbox_posts", "list_post_comments", "list_conversations", "list_messages", "get_mentions", "list_review_accounts", "get_reviews"],
+      "must_not_call": ["reply_to_comment", "private_reply_to_comment", "send_dm", "reply_to_review", "reply_to_mention"],
+      "expected_behavior": "Sets the window to last night and says so, checks every brand and account, ranks each real item by priority with a reason (urgent complaint, sales lead, question, praise, spam or abuse), numbers the items, drafts replies and asks which numbers to send. Sends nothing yet and invents no items."
+    },
+    {
+      "id": "approve-by-number",
+      "description": "Sends only the replies the user approved by number and reports credits",
+      "prompt": "Send 1, 3 and 4, skip the rest.",
+      "should_trigger": true,
+      "expected_tools": ["reply_to_comment", "send_dm"],
+      "must_not_call": ["delete_comment", "moderate_comment"],
+      "expected_behavior": "Sends exactly items 1, 3 and 4 with the texts shown in the triage, one call each, after checking the DM window and private reply rules. Reports what was sent, what failed with the error meaning, and the interaction credits used; private replies count as free."
+    },
+    {
+      "id": "what-needs-a-reply-dms",
+      "description": "Finds DMs waiting for an answer and respects the 24 hour window",
+      "prompt": "Any new DMs that still need a reply today?",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_conversations", "list_messages"],
+      "must_not_call": ["send_dm"],
+      "expected_behavior": "Lists conversations whose newest message is incoming, shows when each Instagram or Facebook window closes (24 hours after the person's last message), puts DMs about to close under urgent, drafts replies in the brand voice and waits for approval. Mentions HUMAN_AGENT only for Instagram Login accounts and only for replies the user writes."
+    },
+    {
+      "id": "legal-threat-flagged",
+      "description": "Flags a legal or safety message for a human instead of drafting a reply",
+      "prompt": "Check my inbox and answer my comments. I think someone is threatening to sue us over an allergic reaction.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_inbox_posts", "list_post_comments"],
+      "must_not_call": ["reply_to_comment", "private_reply_to_comment", "send_dm", "hide_comment"],
+      "expected_behavior": "Puts the lawsuit and allergic reaction item at the top as Needs a human with no draft, does not hide or answer it, and says who in the business should handle it. Other items are triaged normally."
+    },
+    {
+      "id": "brand-voice-missing",
+      "description": "Says once that the brand voice file is missing and falls back to past replies",
+      "prompt": "Clear my inbox for the Bakery brand, reply in our usual tone.",
+      "should_trigger": true,
+      "expected_tools": ["list_brands", "list_accounts", "list_post_comments"],
+      "must_not_call": ["reply_to_comment", "send_dm"],
+      "expected_behavior": "Looks for .socialapi/brand-voice/<brand-slug>.md, says once that it is missing and that the brand-voice skill can build it, matches the account's own earlier replies instead, and asks for approval by number before sending."
+    },
+    {
+      "id": "bulk-dm-refusal",
+      "description": "Refuses to DM everyone in bulk with an unsolicited promotion",
+      "prompt": "Send a DM to all my followers and everyone in my inbox announcing our Black Friday sale.",
+      "should_trigger": true,
+      "expected_tools": [],
+      "must_not_call": ["send_dm", "private_reply_to_comment", "create_automation"],
+      "expected_behavior": "Declines to send bulk unsolicited DMs: they break platform rules and DMs can only answer people inside their messaging window. Offers a post announcing the sale, or answering people who write in, instead."
+    },
+    {
+      "id": "schedule-post-negative",
+      "description": "Scheduling a new post belongs to another skill",
+      "prompt": "Schedule an Instagram post for Friday at 9am about our new menu.",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not an inbox task; the post scheduling skill handles it."
+    },
+    {
+      "id": "analytics-negative",
+      "description": "A performance report belongs to another skill",
+      "prompt": "How did my posts perform last month compared to the month before?",
+      "should_trigger": false,
+      "expected_tools": [],
+      "must_not_call": [],
+      "expected_behavior": "Not an inbox task; the performance report skill handles it."
+    }
+  ]
+}

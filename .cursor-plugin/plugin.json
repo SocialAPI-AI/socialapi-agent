@@ -1,0 +1,30 @@
+{
+  "name": "socialapi",
+  "version": "1.1.0",
+  "description": "Schedule and publish social media posts, answer comments, DMs and reviews, and report on results across Instagram, TikTok, LinkedIn, X and more.",
+  "author": {
+    "name": "SocialAPI"
+  },
+  "homepage": "https://social-api.ai",
+  "repository": "https://github.com/SocialAPI-AI/socialapi-agent",
+  "license": "MIT",
+  "keywords": [
+    "social media",
+    "instagram",
+    "facebook",
+    "tiktok",
+    "linkedin",
+    "youtube",
+    "x",
+    "threads",
+    "google business profile",
+    "post scheduling",
+    "inbox",
+    "comments",
+    "dms",
+    "reviews",
+    "analytics",
+    "mcp"
+  ],
+  "logo": "assets/logo.png"
+}

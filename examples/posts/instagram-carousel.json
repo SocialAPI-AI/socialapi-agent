@@ -1,0 +1,15 @@
+{
+  "text": "3 ways to style one linen shirt this summer. Swipe to see them all. #linen #summerstyle",
+  "targets": [{ "account_id": "acc_YOUR_INSTAGRAM_ACCOUNT_ID" }],
+  "media": [
+    { "source_type": "url", "source": "https://example.com/media/linen-1.jpg", "type": "image" },
+    { "source_type": "url", "source": "https://example.com/media/linen-2.jpg", "type": "image" },
+    { "source_type": "url", "source": "https://example.com/media/linen-3.jpg", "type": "image" }
+  ],
+  "platform_data": {
+    "instagram": {
+      "content_type": "carousel",
+      "alt_text": "The same white linen shirt styled three ways: tucked, open over a tee, and knotted"
+    }
+  }
+}

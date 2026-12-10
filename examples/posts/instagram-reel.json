@@ -1,0 +1,13 @@
+{
+  "text": "Behind the scenes of our spring collection shoot. Which look is your favourite? #springcollection #behindthescenes",
+  "targets": [{ "account_id": "acc_YOUR_INSTAGRAM_ACCOUNT_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/spring-shoot.mp4", "type": "video" }],
+  "first_comment": "Shop the collection at the link in our bio.",
+  "platform_data": {
+    "instagram": {
+      "content_type": "reel",
+      "share_to_feed": true,
+      "cover_url": "https://example.com/media/spring-shoot-cover.jpg"
+    }
+  }
+}
