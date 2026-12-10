@@ -23,7 +23,7 @@ The layer in `cordis.patch.yml` adds two rows.
 
 dsh's MCP client sends fixed headers and runs no OAuth, so without a key every SocialAPI tool call would fail. The MCP row is therefore disabled until `SOCIALAPI_API_KEY` is set. The check runs when dsh starts: after setting the key, restart dsh. Without the key the skills still load, and the socialapi skill's CLI guide covers the same jobs with the `socialapi` command.
 
-The key is never written in any file. The row sends `Authorization: Bearer ${credential:SOCIALAPI_API_KEY}`, a reference the MCP client resolves through the harness's credentials provider when it connects, and it removes the value from its logs and error messages.
+The key is never written in any file. The row reads it from the environment when dsh starts, with ``Authorization: !!js '`Bearer ${process.env.SOCIALAPI_API_KEY}`'``, the same `!!js` form the `disabled` check uses.
 
 A project or user skill with the same name as one of these skills takes precedence over it.
 
@@ -39,9 +39,8 @@ Restate the `socialapi-mcp` row in your own profile patch. A row's config is rep
     serverName: socialapi
     transport: streamable-http
     url: https://api.social-api.ai/mcp
-    expandTemplates: true
     headers:
-      Authorization: 'Bearer ${credential:ACME_SOCIALAPI_KEY}'
+      Authorization: !!js '`Bearer ${process.env.ACME_SOCIALAPI_KEY}`'
 ```
 
 The `disabled` expression must not begin with `!`: YAML would read it as a second tag and the whole layer would fail to parse.
@@ -56,11 +55,13 @@ The agent publishes, schedules, replies or deletes only after you confirm the ex
 
 ## Development
 
-`index.js` is hand-written ESM with no dependency: it implements the skill provider `list`/`get` contract of `ctx.skills` directly, instead of importing a harness package that would install a second copy next to the host's. The tests use a fake harness context and the fixture skills in `test/fixtures/skills`, so they do not depend on the real skills.
+`index.js` is hand-written ESM with no dependency: it implements the skill provider `list`/`get` contract of `ctx.skills` directly, instead of importing a harness package that would install a second copy next to the host's. The tests use a fake harness context and the fixture skills in `fixtures/skills`, so they do not depend on the real skills.
 
 ```sh
-node --test "plugins/dsh-socialapi/**/*.test.mjs"    # from the repository root
+node --test plugins/dsh-socialapi     # from the repository root
 ```
+
+Node loads a folder passed to `node --test` as a module, which is `index.js`; in that test process only, `index.js` hands over to `plugin.test.mjs`. `node --test "plugins/dsh-socialapi/*.test.mjs"` runs the same tests.
 
 ## License
 

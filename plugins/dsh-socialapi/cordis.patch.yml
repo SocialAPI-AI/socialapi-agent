@@ -9,9 +9,8 @@
 # SOCIALAPI_API_KEY is set. The expression is evaluated at boot, so a key set
 # afterwards needs a dsh restart.
 #
-# The key is never written here. With expandTemplates, @deepseek-ai/dsh-mcp-client
-# resolves ${credential:SOCIALAPI_API_KEY} through the harness's credentials
-# provider when it connects, and redacts the value from its diagnostics.
+# The key is never written here: the Authorization header is a !!js expression
+# that reads SOCIALAPI_API_KEY from the environment when dsh starts.
 #
 # To use another env var name or endpoint, restate the socialapi-mcp row in your
 # own profile patch (a row's config is replaced as a whole), changing the name in
@@ -30,6 +29,5 @@
         serverName: socialapi
         transport: streamable-http
         url: https://api.social-api.ai/mcp
-        expandTemplates: true
         headers:
-          Authorization: 'Bearer ${credential:SOCIALAPI_API_KEY}'
+          Authorization: !!js '`Bearer ${process.env.SOCIALAPI_API_KEY}`'

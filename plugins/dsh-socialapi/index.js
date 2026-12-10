@@ -19,7 +19,7 @@
  */
 
 import { readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** The repository's skills folder: this file is plugins/dsh-socialapi/index.js. */
@@ -121,4 +121,11 @@ export const inject = ['skills']
  */
 export function apply(ctx) {
   ctx.skills.registerProvider(() => provider)
+}
+
+// `node --test plugins/dsh-socialapi` runs this folder as a module, so Node loads this file
+// in a test child process: hand over to the tests. Never true when dsh imports the plugin.
+// Not awaited: an awaited import of a module that imports this one would wait on itself.
+if (process.env.NODE_TEST_CONTEXT && process.argv[1] && resolve(process.argv[1]) === dirname(fileURLToPath(import.meta.url))) {
+  import('./plugin.test.mjs')
 }
