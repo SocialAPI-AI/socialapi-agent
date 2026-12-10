@@ -1,0 +1,16 @@
+{
+  "title": "How we roast our coffee, start to finish",
+  "text": "From green beans to the cup: a full roast at our workshop, with the temperatures and timings we use.\n\n00:00 Green beans\n02:10 First crack\n05:30 Cooling and resting",
+  "visibility": "public",
+  "targets": [{ "account_id": "acc_YOUR_YOUTUBE_ACCOUNT_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/roast.mp4", "type": "video" }],
+  "first_comment": "What should we roast next? Tell us below.",
+  "platform_data": {
+    "youtube": {
+      "category_id": "26",
+      "tags": ["coffee", "roasting", "behind the scenes"],
+      "made_for_kids": false,
+      "default_language": "en"
+    }
+  }
+}

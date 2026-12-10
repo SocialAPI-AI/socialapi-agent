@@ -1,0 +1,13 @@
+{
+  "text": "POV: you finally fix the squeaky door #diy #homehacks",
+  "targets": [{ "account_id": "acc_YOUR_TIKTOK_ACCOUNT_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/door-fix.mp4", "type": "video" }],
+  "platform_data": {
+    "tiktok": {
+      "media_type": "video",
+      "privacy_level": "PUBLIC_TO_EVERYONE",
+      "disable_comment": false,
+      "video_cover_timestamp_ms": 1500
+    }
+  }
+}

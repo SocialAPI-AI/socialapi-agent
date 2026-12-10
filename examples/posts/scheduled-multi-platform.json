@@ -1,0 +1,24 @@
+{
+  "text": "Doors open at 9:00 on Saturday 6 March for our spring market: 40 local makers, food trucks and live music.",
+  "scheduled_at": "2027-03-01T09:00:00Z",
+  "media": [{ "source_type": "url", "source": "https://example.com/media/spring-market.jpg", "type": "image" }],
+  "targets": [
+    { "account_id": "acc_YOUR_INSTAGRAM_ACCOUNT_ID" },
+    {
+      "account_id": "acc_YOUR_FACEBOOK_PAGE_ACCOUNT_ID",
+      "text": "Doors open at 9:00 on Saturday 6 March for our spring market: 40 local makers, food trucks and live music. Map and maker list: https://example.com/spring-market"
+    },
+    {
+      "account_id": "acc_YOUR_LINKEDIN_PAGE_ACCOUNT_ID",
+      "text": "Our spring market is back on Saturday 6 March: 40 local makers in one place. A good morning out for the whole team."
+    },
+    {
+      "account_id": "acc_YOUR_X_ACCOUNT_ID",
+      "text": "Spring market, Saturday 6 March from 9:00. 40 local makers, food trucks, live music. https://example.com/spring-market",
+      "scheduled_at": "2027-03-01T12:00:00Z"
+    }
+  ],
+  "platform_data": {
+    "instagram": { "content_type": "feed", "alt_text": "Market stalls under string lights" }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "text": "Our terrace is open again from this weekend, with the new summer menu. Book a table online or just drop by.",
+  "targets": [{ "account_id": "acc_YOUR_GOOGLE_BUSINESS_ACCOUNT_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/terrace.jpg", "type": "image" }],
+  "platform_data": {
+    "google": {
+      "topicType": "STANDARD",
+      "callToAction": { "actionType": "BOOK", "url": "https://example.com/book" }
+    }
+  }
+}

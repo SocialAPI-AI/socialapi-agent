@@ -1,0 +1,5 @@
+{
+  "text": "New in our open-source library: streaming responses, with half the memory of the old version. Release notes: https://example.com/changelog",
+  "targets": [{ "account_id": "acc_YOUR_BLUESKY_ACCOUNT_ID" }],
+  "media": [{ "source_type": "url", "source": "https://example.com/media/benchmark.png", "type": "image" }]
+}
