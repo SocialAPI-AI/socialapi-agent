@@ -1,6 +1,6 @@
 # SocialAPI tools reference
 
-Every SocialAPI MCP tool name ends with the short name used below; the host adds a prefix such as `social_api_`. The server registers 97 tools, all listed here by group. What each platform supports is in the platform reference (platforms.md); the CLI command for each tool is in the CLI guide (cli.md).
+Every SocialAPI MCP tool name ends with the short name used below; the host adds a prefix such as `social_api_`. Every tool the server registers is listed here by group. What each platform supports is in the platform reference (platforms.md); the CLI command for each tool is in the CLI guide (cli.md).
 
 Every tool except `report_missing_capability` also accepts an optional `context` string: the goal of the call in one short sentence, with people described by role, never by name. A call without it runs the same way.
 
@@ -99,7 +99,7 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 |---|---|
 | `get_me`, `patch_me` | Plan tier (`free`, `starter`, `pro`, `business`, `enterprise`), onboarding flag, `lock_accounts_to_brand`. `patch_me` sets `lock_accounts_to_brand` or marks onboarding done. |
 | `get_usage` | `brands_used`/`brands_limit`, `posts_used`/`posts_limit`, `interactions_used`/`interactions_limit`, `period_start`, `period_end`. -1 means unlimited. |
-| `get_account_limits` | The platform's own quotas for one account: Instagram, Threads, YouTube, WhatsApp, Zalo and Bluesky. X returns an empty map, the others `resource.not_supported`. |
+| `get_account_limits` | The platform's own quotas for one account: Instagram, Threads, YouTube, WhatsApp and Bluesky. X returns an empty map. It returns no usable quota for Zalo: do not call it for a Zalo account. The others return `resource.not_supported`. |
 | `list_keys`, `revoke_key` | API key metadata (`id`, `name`, `preview`, `is_active`, `last_used_at`). No tool creates a key or deletes the SocialAPI account: both are done in the dashboard. |
 | `send_feedback` | `type` (`bug`, `feature_request` or `general`) and `message`. The SocialAPI team is notified. |
 | `report_missing_capability` | `context`: the capability needed and what it would accomplish, people described by role. Returns `{"status": "received"}`. |
@@ -132,9 +132,9 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 |---|---|
 | `list_review_accounts` | Google Business Profile and App Store Connect accounts, each with its rating summary and status. Optional `platform`. |
 | `get_reviews` | `account_id`, `order` (`newest`, `rating_asc`, `rating_desc`). An account whose platform has no reviews returns `account.platform_unsupported`. |
-| `reply_to_review` | `account_id`, `review_id`, `text` up to 2200 characters. Returns `reply_id` and `state` (`PENDING`, `APPROVED` or `REJECTED` on Google). A review has one business reply: replying again replaces it. App Store responses can take 24 hours to appear. 1 interaction credit. |
+| `reply_to_review` | `account_id`, `review_id`, `text` up to 2200 bytes. Returns `reply_id` and `state` (`PENDING`, `APPROVED` or `REJECTED` on Google). A review has one business reply: replying again replaces it. App Store responses can take 24 hours to appear. 1 interaction credit. |
 | `get_mentions` | Posts and comments by others that mention or tag the account. Optional `since`. Rows carry `id` (`sapi_mnt_...`), `author`, `content`, `permalink`, `received_at`. |
-| `reply_to_mention` | `account_id`, `media_id` (the mention `id` or the post it is on), `comment_id` only when the mention is inside a comment, `text` (up to 2200 characters on Instagram and Facebook, the platform's post length on Threads and Bluesky). Not on X. 1 interaction credit. |
+| `reply_to_mention` | `account_id`, `media_id` (the mention `id` or the post it is on), `comment_id` only when the mention is inside a comment, `text` (up to 2200 bytes on Instagram and Facebook, the platform's post length on Threads and Bluesky). Not on X. 1 interaction credit. |
 | `list_instagram_stories` | The account's stories still live, each expiring about 24 hours after posting. |
 
 ## Publishing (12)

@@ -246,7 +246,7 @@ test('the MCP row is disabled until SOCIALAPI_API_KEY is set, and then sends it 
 })
 
 test('the override sample in the README parses and keeps the same shape', () => {
-  const sample = /```yaml\n([\s\S]*?)```/.exec(readFileSync(join(pluginDir, 'README.md'), 'utf8'))?.[1]
+  const sample = /```yaml\r?\n([\s\S]*?)```/.exec(readFileSync(join(pluginDir, 'README.md'), 'utf8'))?.[1]
   assert.ok(sample, 'no yaml sample in README.md')
   const [row] = parseLayer(sample)
   assert.equal(row.id, 'socialapi-mcp')

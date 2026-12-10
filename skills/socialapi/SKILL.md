@@ -65,7 +65,7 @@ Reviews come from two platforms: Google Business Profile (`google`) and App Stor
 
 1. `list_review_accounts` (optionally `platform`). Use the accounts whose `Status` is `ok`. This tool and the review tools return capitalised keys: `AccountID`, `Name`, `Platform`, `Status`, `Summary`.
 2. `get_reviews` with `account_id` set to that `AccountID` and `order: newest`. Each review has `ID`, `Rating`, `Title` (App Store Connect only), `Text`, `Author`, `CreatedAt` and `Reply`, which is null when the business has not answered. Follow `next_cursor` for more.
-3. Draft each answer in the conversation. Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 characters) only for the replies the user approves.
+3. Draft each answer in the conversation. Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 bytes) only for the replies the user approves.
 
 A review has one business reply on both platforms, so `reply_to_review` again replaces it and costs another credit. Google may return `state: PENDING` while it checks the reply: that is a success. An App Store response can take up to 24 hours to appear. No tool deletes a reply.
 

@@ -85,7 +85,7 @@ Request budget per SocialAPI account, shared by every key, dashboard session and
 
 Responses can carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (seconds until reset). Read them only when present. More keys do not raise the budget.
 
-Posting caps per publish target (per hour / per 24 hours): Instagram 25 / 45, Facebook 25 / 100, Threads 25 / 250, X 25 / 50, TikTok 25 / 13, Pinterest none / 1,000, every other platform 25 / 50. An immediate publish at a cap is refused with nothing created and no credit spent, and a request with several targets is all or nothing. A scheduled post is never failed by a cap: it goes out late.
+Posting caps per publish target (per hour / per 24 hours): Instagram 25 / 45, Facebook 25 / 100, Threads 25 / 250, X 25 / 50, TikTok 25 / 15, Pinterest none / 1,000, every other platform 25 / 50. An immediate publish at a cap is refused with nothing created and no credit spent, and a request with several targets is all or nothing. A scheduled post is never failed by a cap: it goes out late.
 
 A request refused by `ratelimit.exceeded`, `publishing.velocity_limit`, `platform.<name>.throttled` or any `messaging.*` code sent nothing and spent no credit, so retrying it after the wait is safe.
 

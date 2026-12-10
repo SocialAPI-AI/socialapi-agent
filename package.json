@@ -28,7 +28,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node scripts/check.mjs && node --test \"test/*.test.mjs\"",
+    "test": "node scripts/check.mjs && node examples/check.mjs && node --test \"test/*.test.mjs\" \"plugins/dsh-socialapi/*.test.mjs\" \"examples/*.test.mjs\"",
     "build": "node scripts/build.mjs",
     "snapshot-tools": "node scripts/snapshot-tools.mjs"
   }
