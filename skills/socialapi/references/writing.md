@@ -53,7 +53,7 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 - **Hashtags:** a few specific ones that describe the content; they help search.
 - **Links:** not clickable in captions.
 - **Formats that work:** vertical video with a hook in the first second, captions on screen, and one idea; photo carousels for tips and lists.
-- **Media needs:** required. Video MP4, MOV or WebM, at least 3 seconds, at least 360 pixels wide, 23 to 60 frames per second, up to 1 GB (4 GB on a creator connection), and no longer than the maximum `get_creator_info` gives for the account. Photo posts: 1 to 35 JPEG or WebP images up to 20 MB each. Check the allowed privacy levels with `get_creator_info` before every post.
+- **Media needs:** required. Video MP4, MOV or WebM, at least 3 seconds, at least 360 pixels wide, 23 to 60 frames per second, up to 1 GB, and no longer than the maximum `get_creator_info` gives for the account. Photo posts: 1 to 35 JPEG or WebP images up to 20 MB each. Check the allowed privacy levels with `get_creator_info` before every post.
 
 ## X
 
@@ -103,7 +103,7 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 - **Hashtags:** none needed; keywords in the title and description do the work.
 - **Links:** `platform_data.pinterest.link` (up to 2,048 characters) makes the whole Pin clickable. Every Pin should have one.
 - **Formats that work:** vertical images, short vertical video pins, recipes, how-tos, products and inspiration boards.
-- **Media needs:** required, one image (JPEG, PNG, WebP, BMP or TIFF, up to 20 MB) or one video (MP4, MOV or M4V, at least 4 seconds). A video's cover comes from `platform_data.pinterest.cover_image_url`, or the frame at second 1 when it is not set. Add `alt_text` (up to 500 characters). Every target needs a `board_id`.
+- **Media needs:** required, one image or one video. SocialAPI does not check the image's type or size in advance: Pinterest refuses a file it does not accept. A video's cover comes from `platform_data.pinterest.cover_image_url`, or an early frame of the video when it is not set. Add `alt_text` (up to 500 characters). Every target needs a `board_id`.
 
 ## Zalo
 
