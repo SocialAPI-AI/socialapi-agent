@@ -81,7 +81,7 @@ More rules:
 
 1. A published post on TikTok, or on Instagram connected with Instagram Login, cannot be removed through SocialAPI: `delete_post` reports the target as `not_supported`, and the user deletes it in the app.
 
-`get_constraints` gives the exact limits; the main ones are in the writing guide (writing.md). `get_account_limits` reports the platform's own quotas on Instagram, Threads, YouTube, WhatsApp, Zalo and Bluesky (X returns an empty map).
+`get_constraints` gives the exact limits; the main ones are in the writing guide (writing.md). `get_account_limits` reports the platform's own quotas on Instagram, Threads, YouTube, WhatsApp and Bluesky (X returns an empty map). It returns no usable quota for a Zalo account: do not call it for one.
 
 ### What `platform_data` takes
 

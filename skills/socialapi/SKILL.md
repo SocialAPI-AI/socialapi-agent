@@ -65,7 +65,7 @@ Reviews come from two platforms: Google Business Profile (`google`) and App Stor
 
 1. `list_review_accounts` (optionally `platform`). Use the accounts whose `Status` is `ok`. This tool and the review tools return capitalised keys: `AccountID`, `Name`, `Platform`, `Status`, `Summary`.
 2. `get_reviews` with `account_id` set to that `AccountID` and `order: newest`. Each review has `ID`, `Rating`, `Title` (App Store Connect only), `Text`, `Author`, `CreatedAt` and `Reply`, which is null when the business has not answered. Follow `next_cursor` for more.
-3. Draft each answer in the conversation. Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 characters) only for the replies the user approves.
+3. Draft each answer in the conversation. Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 bytes) only for the replies the user approves.
 
 A review has one business reply on both platforms, so `reply_to_review` again replaces it and costs another credit. Google may return `state: PENDING` while it checks the reply: that is a success. An App Store response can take up to 24 hours to appear. No tool deletes a reply.
 
@@ -120,7 +120,7 @@ One interaction credit: `reply_to_comment`, `send_dm`, `reply_to_review`, `reply
 ## Rate limits
 
 - Every request to the MCP server counts against one per-minute budget for the whole SocialAPI account, shared by every key and every agent: 60 requests a minute with 0 to 2 connected accounts, 600 with 3 to 2,000, 1,200 above. Do not fan out hundreds of calls at once; page with `limit: 100` instead.
-- Posting caps per account (or per Facebook Page or Pinterest board): 25 an hour on every platform but Pinterest, and per 24 hours 45 on Instagram, 100 on Facebook, 250 on Threads, 13 on TikTok, 1,000 per Pinterest board, 50 elsewhere. YouTube uploads also have a daily allowance per SocialAPI account, counted over all its YouTube channels in any rolling 24 hours; past it, `publishing.velocity_limit` comes with no limit given. Support can raise it. An immediate publish past a cap is refused as a whole; a scheduled post is never failed by a cap, it goes out late.
+- Posting caps per account (or per Facebook Page or Pinterest board): 25 an hour on every platform but Pinterest, and per 24 hours 45 on Instagram, 100 on Facebook, 250 on Threads, 15 on TikTok, 1,000 per Pinterest board, 50 elsewhere. YouTube uploads also have a daily allowance per SocialAPI account, counted over all its YouTube channels in any rolling 24 hours; past it, `publishing.velocity_limit` comes with no limit given. Support can raise it. An immediate publish past a cap is refused as a whole; a scheduled post is never failed by a cap, it goes out late.
 - Replies and DMs from one Instagram account, Facebook Page or WhatsApp number have their own pace (`messaging.velocity_limit`) and a daily limit on how many different people are messaged (`messaging.recipient_limit`).
 - On `ratelimit.exceeded`, `publishing.velocity_limit`, `messaging.*`, `platform.<name>.rate_limit` or `platform.<name>.throttled`, wait the seconds the error gives (`retry_after_seconds`, or 60 when absent), then retry once. A request refused by one of these codes sent nothing and spent no credit. `get_account_limits` shows the quota a platform itself reports for one account.
 
