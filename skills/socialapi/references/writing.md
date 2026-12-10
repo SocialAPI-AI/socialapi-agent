@@ -102,8 +102,8 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 - **Structure:** a descriptive title, a description of one to three sentences with natural keywords, and the destination `link`.
 - **Hashtags:** none needed; keywords in the title and description do the work.
 - **Links:** `platform_data.pinterest.link` (up to 2,048 characters) makes the whole Pin clickable. Every Pin should have one.
-- **Formats that work:** vertical images, recipes, how-tos, products and inspiration boards.
-- **Media needs:** required, one image (JPEG, PNG, WebP, BMP or TIFF, up to 20 MB). No video. Add `alt_text` (up to 500 characters). Every target needs a `board_id`.
+- **Formats that work:** vertical images, short vertical video pins, recipes, how-tos, products and inspiration boards.
+- **Media needs:** required, one image (JPEG, PNG, WebP, BMP or TIFF, up to 20 MB) or one video (MP4, MOV or M4V, at least 4 seconds). A video's cover comes from `platform_data.pinterest.cover_image_url`, or the frame at second 1 when it is not set. Add `alt_text` (up to 500 characters). Every target needs a `board_id`.
 
 ## Zalo
 

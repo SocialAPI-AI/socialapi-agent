@@ -74,7 +74,7 @@ More rules:
 | YouTube | yes | no | one video | metadata, outside these tools | yes | yes |
 | LinkedIn | yes | yes | image, images, video, document, link | no | yes | no |
 | Google Business Profile | yes | yes | one image | text and button | yes | no |
-| Pinterest | yes | no | one image | no | yes | no |
+| Pinterest | yes | no | one image or one video | no | yes | no |
 | Zalo | yes | yes | none (text articles) | no | yes | no |
 | Bluesky | yes | yes | up to 4 images or one video | no | yes | no |
 | WhatsApp, Telegram, App Store Connect | no | | | | | |
@@ -95,7 +95,7 @@ At the post level, key it by platform (`{"instagram": {...}}`); in a target's ow
 - **YouTube**: top-level `title` is required (up to 100 characters); `text` is the description. `visibility` `public` (default), `unlisted` or `private`. `platform_data`: `tags`, `category_id`, `made_for_kids`, `playlist_id`, `cover_url` (thumbnail), `notify_subscribers`, `contains_synthetic_media`, and `youtube.publish_at`, YouTube's own scheduling time (requires `private`).
 - **LinkedIn**: `article_url`, `article_title`, `article_description` (link post), `cta_label` with `cta_url`, `alt_text`, `alt_texts`, `media_title` (also titles a document), `disable_reshare`. `visibility` `connections_only` works on member profiles only. Documents (PDF, PPT, PPTX, DOC, DOCX) publish on LinkedIn only.
 - **Google Business Profile**: `topicType` `STANDARD` (default), `EVENT` (with `event.title` and `event.schedule`), `OFFER` (with `offer`) or `ALERT`; `callToAction` `{"actionType": "LEARN_MORE", "url": "https://..."}` with `BOOK`, `ORDER`, `SHOP`, `LEARN_MORE`, `SIGN_UP` or `CALL` (no url); `languageCode`. The top-level `title` is not used.
-- **Pinterest**: `board_id` is required on every target (`list_pinterest_boards`). `platform_data.pinterest`: `title` (up to 100 characters), `description` (up to 800, replaces `text`), `link` (up to 2048), `alt_text` (up to 500). Only the first image is used; no video.
+- **Pinterest**: `board_id` is required on every target (`list_pinterest_boards`). `platform_data.pinterest`: `title` (up to 100 characters), `description` (up to 800, replaces `text`), `link` (up to 2048), `alt_text` (up to 500), `cover_image_url` (a video cover image; without it the frame at second 1 is the cover). Only the first media item is used: one image or one video.
 - **Zalo**: no `platform_data`. The article title is `title`, or `text` when no title is sent; Zalo limits it to 150 characters. Images and videos are ignored.
 - **Bluesky**: no `platform_data` fields to set.
 
