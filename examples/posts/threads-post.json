@@ -1,0 +1,10 @@
+{
+  "text": "Hot take: the best productivity tool is a shorter meeting. What is the one meeting you would cancel?",
+  "targets": [{ "account_id": "acc_YOUR_THREADS_ACCOUNT_ID" }],
+  "platform_data": {
+    "threads": {
+      "topic_tag": "Productivity",
+      "reply_control": "everyone"
+    }
+  }
+}
