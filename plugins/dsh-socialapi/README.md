@@ -58,10 +58,8 @@ The agent publishes, schedules, replies or deletes only after you confirm the ex
 `index.js` is hand-written ESM with no dependency: it implements the skill provider `list`/`get` contract of `ctx.skills` directly, instead of importing a harness package that would install a second copy next to the host's. The tests use a fake harness context and the fixture skills in `fixtures/skills`, so they do not depend on the real skills.
 
 ```sh
-node --test plugins/dsh-socialapi     # from the repository root
+node --test "plugins/dsh-socialapi/*.test.mjs"     # from the repository root
 ```
-
-Node loads a folder passed to `node --test` as a module, which is `index.js`; in that test process only, `index.js` hands over to `plugin.test.mjs`. `node --test "plugins/dsh-socialapi/*.test.mjs"` runs the same tests.
 
 ## License
 

@@ -1,4 +1,4 @@
-// Run with: node --test plugins/dsh-socialapi   (or node --test "plugins/dsh-socialapi/*.test.mjs")
+// Run with: node --test "plugins/dsh-socialapi/*.test.mjs"
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
