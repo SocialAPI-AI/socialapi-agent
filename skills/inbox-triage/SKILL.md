@@ -81,7 +81,7 @@ Open with the totals per priority and per brand, then the Needs a human items, t
 
 Drafting rules:
 
-- Follow the brand voice file's Reply style for the item's kind (complaint, question, praise, lead), and the socialapi skill's writing guide for the platform.
+- Follow the brand voice file's Reply style for the item's kind (complaint, question, praise, lead), and the socialapi skill's writing guide for the platform, including its section "Sound like a person".
 - Answer the question the person asked, and mention one specific thing they wrote.
 - Complaints: acknowledge, apologise for the experience without admitting legal fault, and move the details to a private channel. Never post order numbers, addresses, emails, phone numbers or other personal data in a public reply.
 - Never promise a refund, discount, date, price or fact the user has not given. Leave a `[placeholder]` and point it out.

@@ -54,7 +54,7 @@ When the file is missing, say once that there is no brand voice profile yet and 
 
 ## 5. Write and check each post
 
-One `create_post` per post (per time slot). Inside it, one target per account, each with its own `text` written for that platform following the socialapi skill's writing guide: length, opening line, structure, hashtags, links and the format that works there. Never paste the same text everywhere cut to the shortest limit. The platform reference lists each platform's `platform_data`; the ones most posts need:
+One `create_post` per post (per time slot). Inside it, one target per account, each with its own `text` written for that platform following the socialapi skill's writing guide: length, opening line, structure, hashtags, links and the format that works there. Follow its section "Sound like a person" for the wording. Never paste the same text everywhere cut to the shortest limit. The platform reference lists each platform's `platform_data`; the ones most posts need:
 
 - Instagram: `content_type` (`feed`, `carousel`, `reel` or `stories`) is required.
 - YouTube: a `title` is required. Pinterest: `platform_data.pinterest.title` and `link`.

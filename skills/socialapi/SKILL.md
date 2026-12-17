@@ -57,7 +57,7 @@ DMs:
 
 Mentions: `get_mentions` per account (Instagram, Facebook, Threads, X, Bluesky, LinkedIn Pages, TikTok Business accounts) lists posts and comments that tag the account; `reply_to_mention` answers where the platform allows it.
 
-Report by brand and account, quote what people wrote, and draft replies. Send nothing until the user approves a specific text (see Confirm first).
+Report by brand and account, quote what people wrote, and draft replies following "Sound like a person" in the socialapi skill's writing guide (references/writing.md). Send nothing until the user approves a specific text (see Confirm first).
 
 ## Reviews
 
@@ -65,14 +65,14 @@ Reviews come from two platforms: Google Business Profile (`google`) and App Stor
 
 1. `list_review_accounts` (optionally `platform`). Use the accounts whose `Status` is `ok`. This tool and the review tools return capitalised keys: `AccountID`, `Name`, `Platform`, `Status`, `Summary`.
 2. `get_reviews` with `account_id` set to that `AccountID` and `order: newest`. Each review has `ID`, `Rating`, `Title` (App Store Connect only), `Text`, `Author`, `CreatedAt` and `Reply`, which is null when the business has not answered. Follow `next_cursor` for more.
-3. Draft each answer in the conversation. Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 bytes) only for the replies the user approves.
+3. Draft each answer in the conversation, following "Sound like a person" in the socialapi skill's writing guide (references/writing.md). Call `reply_to_review` (`account_id`, `review_id` set to the review `ID`, `text` up to 2200 bytes) only for the replies the user approves.
 
 A review has one business reply on both platforms, so `reply_to_review` again replaces it and costs another credit. Google may return `state: PENDING` while it checks the reply: that is a success. An App Store response can take up to 24 hours to appear. No tool deletes a reply.
 
 ## Drafting and checking a post
 
 1. `list_accounts` to find the account for each platform the user named.
-2. Write the text for each platform with the socialapi skill's writing guide (references/writing.md): length, opening line, hashtags, links and media differ per platform. Use a per-target `text` when platforms need different versions.
+2. Write the text for each platform with the socialapi skill's writing guide (references/writing.md): length, opening line, hashtags, links and media differ per platform. Its section "Sound like a person" applies to every one. Use a per-target `text` when platforms need different versions.
 3. `validate_post` with `account_ids` (preferred over `platforms`: it runs each account's own checks), `text`, any `media`, and the same `platform_data` you would publish with. Instagram needs `{"instagram": {"content_type": "feed"}}`, or `reel`, `stories` or `carousel`.
 4. Report `errors` (blocking) and `warnings` (advisory), each with its `platform`, `field` and `message`. `get_constraints` gives the raw limits (text length and how it is counted, media count, file types and sizes) when the user asks for them.
 5. Instagram, TikTok, Pinterest and YouTube cannot publish text alone. When the user gave no media for them, say an image or video is needed before anything is published.
