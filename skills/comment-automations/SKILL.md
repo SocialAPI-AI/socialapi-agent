@@ -74,6 +74,7 @@ Find out, asking only for what is missing:
 
 Texts:
 
+- Write each variant following the brand voice and "Sound like a person" in the socialapi skill's writing guide. One text answers everyone, so name what the person asked for (the guide, the link), not a detail they may not have written.
 - Give 3 to 5 variants (up to 10) so replies do not all look the same; one is picked at random each time.
 - Up to 1000 characters each, or 640 when the step has buttons.
 - Never promise anything the user did not give. Put a `[placeholder]` and point it out.

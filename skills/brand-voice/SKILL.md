@@ -53,8 +53,8 @@ From the posts and replies, note what repeats: sentence length, person (we, I, y
 
 - **Tone:** 3 to 5 traits. Each gets one "do" and one "don't", both concrete enough to apply to a sentence.
 - **Per-platform notes:** one line per platform the brand posts on, from its own posts there (length, hashtags, emoji, format), checked against the socialapi skill's writing guide.
-- **Reply style:** for each of complaint, question, praise and lead, how the brand answers, from its own replies. When there is no reply of that kind, write a default consistent with the tone and mark it "(default: no reply of this kind found)".
-- **Examples:** the 3 posts that best show the voice, quoted exactly, with platform and date. Prefer posts with more engagement. Fewer than 3 posts exist: quote those there are and say so.
+- **Reply style:** for each of complaint, question, praise and lead, how the brand answers, from its own replies. When there is no reply of that kind, write a default consistent with the tone and mark it "(default: no reply of this kind found)". Any sample text you write yourself follows "Sound like a person" in the socialapi skill's writing guide.
+- **Examples:** the 3 posts that best show the voice, quoted word for word, even where they break the writing guide, with platform and date. Prefer posts with more engagement. Fewer than 3 posts exist: quote those there are and say so.
 
 ## 5. Write or update the file
 

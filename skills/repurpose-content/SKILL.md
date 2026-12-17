@@ -42,11 +42,11 @@ When the source is thin (a title and a link), say what is missing and ask rather
 
 ## 3. Write one native draft per platform
 
-Each platform gets its own piece, shaped for how people read there. Follow the socialapi skill's writing guide for length, opening line, structure, hashtags and links. Do not paste one text everywhere.
+Each platform gets its own piece, shaped for how people read there. Follow the socialapi skill's writing guide for length, opening line, structure, hashtags and links, and its section "Sound like a person" for the wording. Do not paste one text everywhere.
 
 | Platform | What to write |
 |---|---|
-| LinkedIn | A post that opens with the result or lesson, short paragraphs, a takeaway and a question. The source link goes in `platform_data.linkedin.article_url`, not in the text. Long how-to sources can become a document post (PDF) if the user supplies the file. A company Page (`connection_type` `organization`) speaks as the company; a member profile in the first person |
+| LinkedIn | A post that opens with the result or lesson, short paragraphs, something the reader can use and a question. The source link goes in `platform_data.linkedin.article_url`, not in the text. Long how-to sources can become a document post (PDF) if the user supplies the file. A company Page (`connection_type` `organization`) speaks as the company; a member profile in the first person |
 | Instagram | A caption (hook line, a few short lines, call to action, "link in bio", then hashtags) and a carousel outline: slide 1 the hook, one point per slide, last slide the call to action, 2 to 10 slides, with the words for each slide. Needs `content_type` and images or a video |
 | Short video (TikTok, Instagram Reel, YouTube Short, Facebook Reel) | A caption that starts with what the video shows, plus a suggested hook for the first second and on-screen text. YouTube also needs a `title`. Needs the video file. On TikTok, `get_creator_info` gives the privacy levels to use |
 | X | One post with the point first, or a thread with `segments` when the source has several points; the link in the last segment |
