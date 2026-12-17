@@ -1,6 +1,6 @@
 # Writing for each platform
 
-How to write a post, reply or message that fits each platform SocialAPI reaches. The hard limits come from `get_constraints` (text length, how it is counted, hashtag and media rules) and the platform reference; the rest is craft. Always run `validate_post` on the final text before anything is published.
+How to write a post, reply or message that fits each platform SocialAPI reaches. The hard limits come from `get_constraints` (text length, how it is counted, hashtag and media rules) and the platform reference; the rest is craft. Always run `validate_post` on the final text of a post before it is published.
 
 ## Rules for every platform
 
@@ -30,7 +30,7 @@ Follow these in every post, caption, reply, DM and Automation text. The patterns
 
 Limits:
 
-- **Only the wording changes.** Never add, drop or alter a fact, price, date, name, link, hashtag or handle to make a text sound better. When a detail is missing, ask for it or leave a `[placeholder]`.
+- **Only the wording changes.** Rewording a text never adds, drops or alters a fact, price, date, name, link, hashtag or handle. When a detail is missing, ask for it or leave a `[placeholder]`.
 - **The brand voice profile wins,** and so do the user's own words, even when they use a pattern listed above.
 - **A text the user dictated or approved is sent as is.**
 - **Check the final text.** Count its length again, then run `validate_post` on it. A reply or DM has no such check: count its bytes against the limit.
@@ -41,7 +41,7 @@ A post:
 >
 > After: Our new terrace opens on Saturday at 8am, with 24 seats. Book your table: example.com/terrace
 
-A reply to Ana, who wrote "Lovely cake, but we waited 40 minutes for two coffees":
+A reply to Ana, who wrote "Lovely cake, but we waited 40 minutes for two coffees" (an example, not a template to reuse):
 
 > Before: Thank you so much for your valuable feedback! We're thrilled you enjoyed your visit and remain committed to a seamless experience. Please reach out to us at [email]. 🙏
 >
