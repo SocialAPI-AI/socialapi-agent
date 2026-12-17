@@ -6,7 +6,7 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 
 - **One message per post.** Decide the single thing the reader should know or do before writing a word.
 - **Write per platform.** The same idea needs a different length, tone and shape on each network. Use a per-target `text` in `create_post` rather than one text cut to the shortest limit.
-- **Lead with the point.** Most feeds show one or two lines before a "more" fold. The opening line must make sense alone and give a reason to keep reading: a concrete fact, a number, a question the reader has, or the outcome.
+- **Lead with the point.** Most feeds show one or two lines before a "more" fold. The opening line must make sense alone and give a reason to keep reading: a concrete fact, a number, a question the reader has, or the outcome. "Hook" below means this line: the fact or question itself, not a teaser.
 - **Count the way the platform counts.** `get_constraints` gives `max_length` and `counting_mode`: `chars` (characters), `utf16` (TikTok: an emoji counts as 2) or `bytes` (YouTube descriptions: accented letters and emoji count as 2 to 4). Leave a margin rather than writing to the last character.
 - **Plain words, short sentences, one idea per line.** Line breaks are free and make a caption skimmable on a phone.
 - **Hashtags only where they help discovery,** at the end, never in place of words, and within the platform's limit.
@@ -14,6 +14,38 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 - **Media first on visual platforms.** Instagram, TikTok, Pinterest and YouTube need an image or video; the text supports it.
 - **Nothing invented.** No made-up prices, dates, quotes, statistics or customer names. Ask the user for any fact you need.
 - **Replies are short and human.** Answer the person's point first, use their name when the platform shows it, never paste the same reply under every comment, and move anything personal (orders, accounts, complaints with details) to DMs.
+
+## Sound like a person
+
+Follow these in every post, caption, reply, DM and Automation text. The patterns apply in any language; the word examples are English.
+
+- **Say what it is.** Write "not just X, but Y" only when someone did claim X.
+- **Say it without announcing it.** Cut "Excited to share" and "Here's the thing", and begin with the point.
+- **Stop when the information stops.** No moral or slogan as a last line. A call to action or a real question can close the text.
+- **Keep the number of points you have.** One or two real points stay one or two: no third added for rhythm.
+- **Use full stops and commas.** A dash now and then is fine, not one in every sentence.
+- **Give the detail instead of a stock word.** "Seamless", "elevate", "unlock", "game-changer" and "delve" say nothing: write what the thing does, or cut the word.
+- **No decoration.** No bold for emphasis, and no emoji as bullets or line endings.
+- **In a reply, name what the person said:** the dish, the wait, the error message. "Thank you for your feedback" fits any comment. A rating with no text still gets a short thank-you.
+
+Limits:
+
+- **Only the wording changes.** Never add, drop or alter a fact, price, date, name, link, hashtag or handle to make a text sound better. When a detail is missing, ask for it or leave a `[placeholder]`.
+- **The brand voice profile wins,** and so do the user's own words, even when they use a pattern listed above.
+- **A text the user dictated or approved is sent as is.**
+- **Check the final text.** Count its length again, then run `validate_post` on it. A reply or DM has no such check: count its bytes against the limit.
+
+A post:
+
+> Before: 🚀 Excited to share that our new terrace is more than a place to sit, it's an experience! 24 seats, open from Saturday at 8am. Because good mornings start outside. ☀️ Book your table: example.com/terrace
+>
+> After: Our new terrace opens on Saturday at 8am, with 24 seats. Book your table: example.com/terrace
+
+A reply to Ana, who wrote "Lovely cake, but we waited 40 minutes for two coffees":
+
+> Before: Thank you so much for your valuable feedback! We're thrilled you enjoyed your visit and remain committed to a seamless experience. Please reach out to us at [email]. 🙏
+>
+> After: Thank you, Ana. We're glad you liked the cake, and sorry you waited 40 minutes for two coffees. Could you write to us at [email] so we can look into it?
 
 ## Instagram
 
@@ -59,7 +91,7 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 
 - **Length:** 280 characters per post. A longer message becomes a thread with `segments`, each segment its own post.
 - **Opening line:** the post is the opening line. Put the point first and cut every word that does not carry weight.
-- **Structure:** one post, one idea. In a thread, the first post must stand alone and promise what follows; number the posts only when order matters.
+- **Structure:** one post, one idea. In a thread, the first post must stand alone and say what follows; number the posts only when order matters.
 - **Hashtags:** one at most, often none.
 - **Links:** clickable, but a link takes room: put it in the last segment of a thread rather than the first.
 - **Formats that work:** a short opinion, a useful fact, a question, a thread of tips; an image makes a post stand out.
@@ -79,7 +111,7 @@ How to write a post, reply or message that fits each platform SocialAPI reaches.
 
 - **Length:** up to 3,000 characters.
 - **Opening line:** about two lines show before "see more". Open with a specific result, a lesson or a claim the reader's work cares about, not with greetings.
-- **Structure:** short paragraphs of one or two sentences with blank lines between them, a takeaway, then a question or call to action. First person from a member profile; the company's voice from a Page.
+- **Structure:** short paragraphs of one or two sentences with blank lines between them, something the reader can use (not a moral), then a question or call to action. First person from a member profile; the company's voice from a Page.
 - **Hashtags:** three to five professional ones at the end.
 - **Links:** use `article_url` (with `article_title` and `article_description`) for a link card rather than a bare URL; `cta_label` with `cta_url` adds a button.
 - **Formats that work:** lessons learned, behind-the-scenes, hiring and milestones; document posts (a PDF of up to 300 pages, shown as swipeable slides) for guides; image carousels of 2 to 20 images.
@@ -154,7 +186,7 @@ Telegram is for messages only: the account is a bot that answers people who wrot
 App Store Connect is for answering App Store reviews with `reply_to_review`.
 
 - **Length:** up to 2,200 bytes. One response per review; a new one replaces it and can take up to 24 hours to appear.
-- **Opening line:** thank the reviewer or acknowledge the problem in their words.
+- **Opening line:** name what the reviewer wrote, to thank them for it or to acknowledge the problem.
 - **Structure:** acknowledge, answer or explain the fix (name the version when a fix shipped), then point to support for anything that needs details. Never ask for personal data in public.
 - **Hashtags:** none.
 - **Links:** only a support page, written in full.

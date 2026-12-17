@@ -62,7 +62,7 @@ Flag for a human, with no draft, any review that mentions a lawyer or lawsuit, i
 - **Take complaints offline:** acknowledge the problem without arguing or admitting legal fault, apologise for the experience, and invite them to a private channel (`[phone or email]` placeholder unless the user gave one).
 - **Never offer incentives:** no discount, gift, refund or free item in exchange for a review or for changing one, and never ask the reviewer to raise their rating. Google also rejects replies with promotional language, discount codes or links to sales pages.
 - Never invent facts, dates or prices the user did not give: leave a `[placeholder]` and point it out.
-- Follow the brand voice and the socialapi skill's writing guide.
+- Follow the brand voice and the socialapi skill's writing guide, including its section "Sound like a person".
 - **Length:** at most 2200 bytes (accents and emoji take more than one); most replies fit in 2 to 4 sentences.
 
 Show each review (rating, author, date, text quoted) next to its draft, numbered, and ask which to post: "`1,2,4`, `all`, `edit 3: new text`, or `skip 5`."
