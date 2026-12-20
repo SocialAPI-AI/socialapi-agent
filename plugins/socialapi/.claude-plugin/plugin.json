@@ -28,8 +28,6 @@
     "mcp"
   ],
   "privacyPolicyUrl": "https://social-api.ai/privacy",
-  "termsOfServiceUrl": "https://social-api.ai/terms",
-  "supportUrl": "https://social-api.ai/contact",
   "network": {
     "hosts": [
       "api.social-api.ai"

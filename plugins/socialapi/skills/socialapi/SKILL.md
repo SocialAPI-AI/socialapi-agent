@@ -15,7 +15,7 @@ Never invent accounts, posts, comments, messages, reviews or numbers. Every id a
 The SocialAPI MCP server is `https://api.social-api.ai/mcp` (streamable HTTP). The first call opens a SocialAPI sign-in page (OAuth): the user signs in and approves, and the host keeps the session. No API key is needed.
 
 When no SocialAPI tool is present:
-- With a shell, use the CLI: `npm install -g socialapi-cli`, then `socialapi login` (browser) or the `SOCIALAPI_API_KEY` environment variable. See the CLI guide.
+- With a shell, use the CLI: `npm install -g socialapi-cli`, then `socialapi login` (browser) or `socialapi login --with-api-key`. See the CLI guide.
 - Without a shell, explain how to add the connector: in the host's settings for connectors or MCP servers, add a server with the URL above, then sign in to SocialAPI when asked. An account is free at https://social-api.ai.
 
 A tool that answers HTTP 401 means the sign-in expired: remove the server and add it again to sign in again.

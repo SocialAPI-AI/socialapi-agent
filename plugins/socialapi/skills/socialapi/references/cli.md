@@ -9,10 +9,10 @@ npm install -g socialapi-cli     # needs Node.js 20 or later
 socialapi whoami                 # which SocialAPI account the credential belongs to
 ```
 
-The first credential found wins: the `--api-key` flag, then the `SOCIALAPI_API_KEY` environment variable, then the key stored by `socialapi login`.
+The `--api-key` flag wins over the key stored by `socialapi login`.
 
 - A person at the computer: `socialapi login` opens the SocialAPI sign-in page and stores a new API key for this computer. `socialapi login --no-browser` only prints the sign-in URL (on stderr), to hand to the person; it must be opened on the same computer, within 5 minutes.
-- No browser (CI, a sandbox, a remote agent): ask the user for an API key from the SocialAPI dashboard and use `export SOCIALAPI_API_KEY=sapi_key_...`, or `socialapi login --with-api-key < key.txt`.
+- No browser (CI, a sandbox, a remote agent): ask the user to run `socialapi login --with-api-key` themselves with a key from the SocialAPI dashboard, or pass `--api-key YOUR_API_KEY`.
 - Without a credential, every command exits with code 2 and `no_credential`: ask the user to sign in or give a key. Never print, log or commit a key.
 - `socialapi logout` removes the stored key.
 
