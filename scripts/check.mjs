@@ -7,12 +7,12 @@ import { pathToFileURL } from 'node:url';
 import { CONFIRM_FIRST } from '../hooks/confirm.mjs';
 
 export const VERSION_MANIFESTS = [
-  'package.json', 'plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json',
+  'package.json', 'plugin.json', 'plugins/socialapi/.claude-plugin/plugin.json', '.cursor-plugin/plugin.json',
   '.antigravity-plugin/plugin.json', 'gemini-extension.json',
 ];
 export const PLUGIN_MANIFESTS = VERSION_MANIFESTS.slice(1);
 export const MARKETPLACES = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json'];
-export const MCP_FILES = ['mcp.json', '.mcp.json', 'mcp_config.json', 'gemini-extension.json'];
+export const MCP_FILES = ['mcp.json', 'plugins/socialapi/.mcp.json', 'mcp_config.json', 'gemini-extension.json'];
 export const MCP_URL = 'https://api.social-api.ai/mcp';
 import { VERB } from './snapshot-tools.mjs';
 const TOOL_VERBS = new RegExp(`^${VERB}`);

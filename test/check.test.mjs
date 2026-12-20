@@ -67,7 +67,7 @@ test('mismatched manifest versions fail', () => {
 
 test('a credential in a manifest fails', () => {
   const dir = makeRepo();
-  const p = join(dir, '.mcp.json');
+  const p = join(dir, 'plugins/socialapi/.mcp.json');
   const j = JSON.parse(readFileSync(p, 'utf8'));
   j.mcpServers.socialapi.headers = { Authorization: 'Bearer sk_live_x' };
   writeFileSync(p, JSON.stringify(j));

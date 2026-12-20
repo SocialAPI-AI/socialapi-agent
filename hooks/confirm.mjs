@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code PreToolUse hook: asks the user before a SocialAPI MCP tool reaches people,
+// Claude Code PreToolUse hook (no longer shipped in the Claude plugin, which the directory refuses hooks in): asks the user before a SocialAPI MCP tool reaches people,
 // goes public or deletes something. Every other call passes untouched (no output, exit 0).
 // Keep CONFIRM_FIRST identical to the "Confirm first" section of the socialapi skill.
 import { pathToFileURL } from 'node:url';

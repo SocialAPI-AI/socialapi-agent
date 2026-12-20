@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the two release zips into dist/:
-//   socialapi-claude-<version>.zip       the Claude Code plugin, for upload to claude.ai and Claude Desktop
+//   socialapi-claude-<version>.zip       the Claude Code plugin (plugins/socialapi), for upload to claude.ai and Claude Desktop
 //   socialapi-chatgpt-app-<version>.zip  the ChatGPT app, laid out like the 1.0.7 upload
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -88,9 +88,12 @@ export function build(root = process.cwd(), outDir = join(root, 'dist')) {
   ]));
 
   const claude = join(outDir, `socialapi-claude-${version}.zip`);
-  writeFileSync(claude, writeZip(fileEntries(root, [
-    '.claude-plugin/plugin.json', '.mcp.json', 'hooks', 'skills', 'assets', 'README.md', 'LICENSE',
-  ])));
+  // The Claude plugin lives in plugins/socialapi, apart from the root's scripts and other hosts' files.
+  // skills/ at the root is a symlink to plugins/socialapi/skills, read here so tests can use a plain folder.
+  writeFileSync(claude, writeZip([
+    ...fileEntries(join(root, 'plugins/socialapi'), ['.claude-plugin', '.mcp.json', 'LICENSE']),
+    ...fileEntries(root, ['skills', 'README.md']),
+  ]));
 
   return { claude, chatgpt };
 }

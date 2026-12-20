@@ -17,7 +17,7 @@ A webhook endpoint is an HTTPS URL on your server. SocialAPI sends it a signed J
 | `POST` | `/v1/webhooks/{webhook_id}/deliveries/{delivery_id}/retry` | Send a delivery again (new delivery id) |
 | `POST` | `/v1/webhooks/{webhook_id}/test` | Send a signed test request with your own `event_type` and `payload` |
 
-SocialAPI does not call the URL at registration. The `secret` is a 64-character string, shown only in the registration response: store it in a secret manager (the docs use `SOCAPI_WEBHOOK_SECRET`). There is no rotate call: register a new endpoint, switch the handler to its secret, then delete the old one. Registering the same URL twice creates two endpoints.
+SocialAPI does not call the URL at registration. The `secret` is a 64-character string, shown only in the registration response: store it in a secret manager; the examples show `YOUR_WEBHOOK_SECRET` where that read goes. There is no rotate call: register a new endpoint, switch the handler to its secret, then delete the old one. Registering the same URL twice creates two endpoints.
 
 One endpoint receives the events of every connected account and brand. There is no per-brand filter: route with `brand_id`.
 
@@ -68,7 +68,7 @@ function verify(secret, rawBody, headers, toleranceSeconds = 300) {
 }
 
 app.post("/webhooks/socialapi", express.raw({ type: "application/json" }), (req, res) => {
-  if (!verify(process.env.SOCAPI_WEBHOOK_SECRET, req.body, req.headers)) {
+  if (!verify('YOUR_WEBHOOK_SECRET', req.body, req.headers)) {
     return res.sendStatus(401);
   }
   const event = JSON.parse(req.body.toString("utf8"));

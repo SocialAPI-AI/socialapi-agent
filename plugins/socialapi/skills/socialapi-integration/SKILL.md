@@ -27,7 +27,7 @@ These reads cost no credit. Do not call tools that publish, send or delete while
 
 ## Rules that are never broken
 
-1. **The key lives on the server.** Read it from an environment variable (the docs use `SOCAPI_KEY`) or a secret manager. Never hard-code it, never commit it, never ship it in a browser or mobile bundle. Add `.env` to `.gitignore` and put a `SOCAPI_KEY=` placeholder in `.env.example`.
+1. **The key lives on the server.** Read it from an environment variable or a secret manager; the examples here show `YOUR_API_KEY` where that read goes. Never hard-code it, never commit it, never ship it in a browser or mobile bundle. Add `.env` to `.gitignore` and put an empty key placeholder in `.env.example`.
 2. **Base URL:** `https://api.social-api.ai/v1`. Auth header: `Authorization: Bearer <key>`. API keys start with `sapi_key_`.
 3. **Branch on `error.code`, never on `error.message`.** Log `request_id` with every failure.
 4. **Creates are not idempotent.** No endpoint takes an idempotency key. After a timeout, check whether the first request succeeded before you send it again (see "Retries and duplicates").
@@ -39,9 +39,9 @@ These reads cost no credit. Do not call tools that publish, send or delete while
 
 | Language | Package | Install | Client |
 |---|---|---|---|
-| TypeScript / JavaScript (Node 18+, Deno, Bun, edge, browsers) | `socialapi` on npm | `npm install socialapi` | `client.setConfig({ auth: process.env.SOCAPI_KEY })`, then exported functions such as `listAccounts`, `createPost` |
-| Python 3.11+ | `socialapi` on PyPI | `pip install socialapi` | `AuthenticatedClient(base_url="https://api.social-api.ai/v1", token=os.environ["SOCAPI_KEY"])`, then modules under `socialapi.api.<tag>` with `sync`, `sync_detailed`, `asyncio`, `asyncio_detailed` |
-| Go | `github.com/SocialAPI-AI/socialapi-go` | `go get github.com/SocialAPI-AI/socialapi-go` | `socialapi.NewClientWithResponses(socialapi.DefaultServer, socialapi.WithAPIKey(os.Getenv("SOCAPI_KEY")))`, then methods such as `ListAccountsWithResponse` |
+| TypeScript / JavaScript (Node 18+, Deno, Bun, edge, browsers) | `socialapi` on npm | `npm install socialapi` | `client.setConfig({ auth: 'YOUR_API_KEY' })`, then exported functions such as `listAccounts`, `createPost` |
+| Python 3.11+ | `socialapi` on PyPI | `pip install socialapi` | `AuthenticatedClient(base_url="https://api.social-api.ai/v1", token="YOUR_API_KEY")`, then modules under `socialapi.api.<tag>` with `sync`, `sync_detailed`, `asyncio`, `asyncio_detailed` |
+| Go | `github.com/SocialAPI-AI/socialapi-go` | `go get github.com/SocialAPI-AI/socialapi-go` | `socialapi.NewClientWithResponses(socialapi.DefaultServer, socialapi.WithAPIKey("YOUR_API_KEY"))`, then methods such as `ListAccountsWithResponse` |
 | Java, .NET | No SDK yet | | Call the REST API with the platform's HTTP client, or generate a client from the OpenAPI spec |
 
 The three SDKs are generated from the same OpenAPI spec, so function names follow the API's operation ids (`createPost`, `create_post`, `CreatePostWithResponse`), and each ships a webhook verifier. Setup, error handling and examples per language: [references/sdks.md](references/sdks.md).

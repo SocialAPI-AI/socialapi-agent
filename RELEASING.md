@@ -7,9 +7,11 @@
    npm run snapshot-tools -- ../api
    ```
 
-   `npm test` then fails on any skill that names a tool the API no longer has. Fix the skills, and if a tool that reaches people or deletes something was added or renamed, update both `hooks/confirm.mjs` and the socialapi skill's "Confirm first" section.
+   `npm test` then fails on any skill that names a tool the API no longer has. Fix the skills, and if a tool that reaches people or deletes something was added or renamed, update both `hooks/confirm.mjs` (the list `npm test` checks the skill against) and the socialapi skill's "Confirm first" section.
 
-2. **Bump every manifest** to the new version, all to the same value: `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (`metadata.version` and the plugin entry), `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and `gemini-extension.json`. `npm test` fails while any of them differs.
+   The Claude plugin is `plugins/socialapi/`; submit that folder to the plugin directory, not the repository root. `skills/` at the root is a symlink to `plugins/socialapi/skills`.
+
+2. **Bump every manifest** to the new version, all to the same value: `package.json`, `plugin.json`, `plugins/socialapi/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (`metadata.version` and the plugin entry), `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and `gemini-extension.json`. `npm test` fails while any of them differs.
 
 3. **Write the CHANGELOG entry** at the top of `CHANGELOG.md`. Its bullets become the ChatGPT app's release notes.
 

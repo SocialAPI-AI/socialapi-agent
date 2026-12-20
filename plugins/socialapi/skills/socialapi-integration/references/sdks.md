@@ -20,7 +20,7 @@ npm install socialapi
 ```ts
 import { client, listAccounts, createPost } from 'socialapi';
 
-client.setConfig({ auth: process.env.SOCAPI_KEY });
+client.setConfig({ auth: 'YOUR_API_KEY' });
 
 const { data, error, response } = await listAccounts({ query: { brand_id: brandId } });
 if (error) {
@@ -49,7 +49,7 @@ import { verifyWebhook } from 'socialapi';
 
 export async function POST(request: Request) {
   const raw = await request.text();
-  if (!(await verifyWebhook(process.env.SOCAPI_WEBHOOK_SECRET!, raw, request.headers))) {
+  if (!(await verifyWebhook('YOUR_WEBHOOK_SECRET', raw, request.headers))) {
     return new Response('invalid signature', { status: 401 });
   }
   const event = JSON.parse(raw);
@@ -76,7 +76,7 @@ from socialapi.models import CreatePostRequest, ErrorResponse
 
 client = AuthenticatedClient(
     base_url="https://api.social-api.ai/v1",
-    token=os.environ["SOCAPI_KEY"],
+    token="YOUR_API_KEY",
 )
 
 accounts = list_accounts.sync(client=client, brand_id=brand_id)
@@ -112,7 +112,7 @@ app = Flask(__name__)
 @app.post("/webhooks/socialapi")
 def socialapi_webhook():
     raw = request.get_data()
-    if not verify_webhook(os.environ["SOCAPI_WEBHOOK_SECRET"], raw, request.headers):
+    if not verify_webhook("YOUR_WEBHOOK_SECRET", raw, request.headers):
         abort(401)
     save_for_processing(request.headers.get("X-SocialAPI-Delivery"), request.get_json())
     return "", 200
@@ -129,7 +129,7 @@ go get github.com/SocialAPI-AI/socialapi-go
 ```go
 client, err := socialapi.NewClientWithResponses(
 	socialapi.DefaultServer,
-	socialapi.WithAPIKey(os.Getenv("SOCAPI_KEY")),
+	socialapi.WithAPIKey("YOUR_API_KEY"),
 )
 if err != nil {
 	log.Fatal(err)
@@ -158,7 +158,7 @@ func socialapiWebhook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad body", http.StatusBadRequest)
 		return
 	}
-	if err := socialapi.VerifyWebhook(os.Getenv("SOCAPI_WEBHOOK_SECRET"), body, r.Header, 0); err != nil {
+	if err := socialapi.VerifyWebhook("YOUR_WEBHOOK_SECRET", body, r.Header, 0); err != nil {
 		http.Error(w, "invalid signature", http.StatusUnauthorized)
 		return
 	}

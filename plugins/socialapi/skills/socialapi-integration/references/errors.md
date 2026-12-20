@@ -161,7 +161,7 @@ async function listAll(path: string, params: Record<string, string>) {
     const query = new URLSearchParams(params);
     if (cursor) query.set('cursor', cursor);
     const resp = await fetch('https://api.social-api.ai' + path + '?' + query, {
-      headers: { Authorization: 'Bearer ' + process.env.SOCAPI_KEY },
+      headers: { Authorization: 'Bearer YOUR_API_KEY' },
     });
     const body = await resp.json();
     if (!resp.ok) throw new Error(body.error.code + ' ' + body.request_id);

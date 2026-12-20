@@ -57,9 +57,10 @@ test('review test cases come from evals and release notes from the changelog', (
 });
 
 test('Claude zip is the Claude Code plugin', () => {
-  for (const f of ['.claude-plugin/plugin.json', '.mcp.json', 'hooks/hooks.json', 'hooks/confirm.mjs', 'skills/sample-skill/SKILL.md', 'assets/logo.png', 'README.md', 'LICENSE']) {
+  for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/icon.png', '.mcp.json', 'skills/sample-skill/SKILL.md', 'README.md', 'LICENSE']) {
     assert.ok(claude.has(f), f);
   }
-  assert.ok(!claude.has('.claude-plugin/marketplace.json'));
+  // The plugin directory refuses hooks, scripts and package files from unverified publishers.
+  for (const f of claude.keys()) assert.ok(!/^(hooks|scripts|assets)\/|package|marketplace/.test(f), f);
   assert.equal(JSON.parse(claude.get('.claude-plugin/plugin.json')).version, '1.1.0');
 });

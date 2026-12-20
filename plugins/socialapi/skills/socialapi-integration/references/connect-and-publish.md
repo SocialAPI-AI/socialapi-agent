@@ -8,7 +8,7 @@
 
 ```bash
 curl -X POST https://api.social-api.ai/v1/accounts/connect \
-  -H "Authorization: Bearer $SOCAPI_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "platform": "instagram",
@@ -82,7 +82,7 @@ Files up to 50 MB, one request (multipart field `file`):
 
 ```bash
 curl -X POST https://api.social-api.ai/v1/media/upload \
-  -H "Authorization: Bearer $SOCAPI_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -F "file=@photo.jpg"
 # 201 {"media_id": "f47ac10b-..."}  ready at once
 ```
@@ -92,7 +92,7 @@ Larger files (video), three steps:
 ```bash
 # 1. Signed URL: media_type and filename are required
 curl "https://api.social-api.ai/v1/media/upload-url?media_type=video/mp4&filename=reel.mp4" \
-  -H "Authorization: Bearer $SOCAPI_KEY"
+  -H "Authorization: Bearer YOUR_API_KEY"
 # 200 {"media_id": "...", "upload_url": "https://...", "expires_at": "..."}  valid 15 minutes, media is pending
 
 # 2. PUT the bytes with Content-Type equal to media_type. The URL is already signed: never send your API key to it
@@ -100,7 +100,7 @@ curl -X PUT "$UPLOAD_URL" -H "Content-Type: video/mp4" --data-binary @reel.mp4
 
 # 3. Verify: required, makes the media ready
 curl -X POST "https://api.social-api.ai/v1/media/$MEDIA_ID/verify" \
-  -H "Authorization: Bearer $SOCAPI_KEY"
+  -H "Authorization: Bearer YOUR_API_KEY"
 # 200 {"success": true}
 ```
 
@@ -110,7 +110,7 @@ If the file is missing at verify time the media becomes `failed` (`404 media.not
 
 ```bash
 curl -X POST https://api.social-api.ai/v1/posts \
-  -H "Authorization: Bearer $SOCAPI_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Behind the scenes from our studio shoot.",
