@@ -40,7 +40,7 @@ Every failed `/v1` request returns a non-`2xx` status and:
 
 | HTTP | Code | Handle by |
 |---|---|---|
-| 401 | `auth.missing_header`, `auth.empty_token`, `auth.invalid_key`, `auth.invalid_token` | Configuration error: check the key in the environment. Do not retry |
+| 401 | `auth.missing_header`, `auth.empty_token`, `auth.invalid_key`, `auth.invalid_token` | Configuration error: check the configured key. Do not retry |
 | 403 | `auth.insufficient_scope` | The scoped key lacks the scope in `meta.required_scope` |
 | 402 | `billing.past_due` | Subscription payment failed. Every endpoint except `/v1/users/me` and `/v1/billing/*` refuses. Alert an operator |
 | 403 | `account.permission_missing` | The connected account lacks the permission in `meta.permission` |

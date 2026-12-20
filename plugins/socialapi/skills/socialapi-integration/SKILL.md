@@ -1,6 +1,6 @@
 ---
 name: socialapi-integration
-description: Guides a coding agent building SocialAPI into an application through the REST API or an official SDK. Covers choosing the TypeScript, Python or Go SDK (and what to do in Java or .NET), API keys from environment variables, the base URL, pagination, error codes, rate limits and Retry-After, safe retries without idempotency keys, webhooks with signature verification, the media upload flow, connecting end users' social accounts, and testing. Use when the user says "integrate SocialAPI into my app", "add social posting to my SaaS", "use the SocialAPI SDK", "install the socialapi npm package", "handle SocialAPI webhooks", "verify the webhook signature", "let my users connect their Instagram", "upload a video with the SocialAPI API", or "why does SocialAPI return 429".
+description: Guides a coding agent building SocialAPI into an application through the REST API or an official SDK. Covers choosing the TypeScript, Python or Go SDK (and what to do in Java or .NET), where the API key lives, the base URL, pagination, error codes, rate limits and Retry-After, safe retries without idempotency keys, webhooks with signature verification, the media upload flow, connecting end users' social accounts, and testing. Use when the user says "integrate SocialAPI into my app", "add social posting to my SaaS", "use the SocialAPI SDK", "install the socialapi npm package", "handle SocialAPI webhooks", "verify the webhook signature", "let my users connect their Instagram", "upload a video with the SocialAPI API", or "why does SocialAPI return 429".
 license: MIT
 ---
 
@@ -27,7 +27,7 @@ These reads cost no credit. Do not call tools that publish, send or delete while
 
 ## Rules that are never broken
 
-1. **The key lives on the server.** Read it from an environment variable or a secret manager; the examples here show `YOUR_API_KEY` where that read goes. Never hard-code it, never commit it, never ship it in a browser or mobile bundle. Add `.env` to `.gitignore` and put an empty key placeholder in `.env.example`.
+1. **The key lives on the server.** Keep it in the app's server-side secret store; the examples show `YOUR_API_KEY` in its place. Never hard-code it, never commit it, never ship it in a browser or mobile bundle.
 2. **Base URL:** `https://api.social-api.ai/v1`. Auth header: `Authorization: Bearer <key>`. API keys start with `sapi_key_`.
 3. **Branch on `error.code`, never on `error.message`.** Log `request_id` with every failure.
 4. **Creates are not idempotent.** No endpoint takes an idempotency key. After a timeout, check whether the first request succeeded before you send it again (see "Retries and duplicates").

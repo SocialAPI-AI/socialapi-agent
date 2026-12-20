@@ -37,4 +37,6 @@ The first time Claude calls a SocialAPI tool, a browser window opens to sign in 
 
 ## Support
 
-Privacy policy: https://social-api.ai/privacy. Terms: https://social-api.ai/terms. Contact: https://social-api.ai/contact.
+- Privacy policy: https://social-api.ai/privacy
+- Terms: https://social-api.ai/terms
+- Contact: https://social-api.ai/contact

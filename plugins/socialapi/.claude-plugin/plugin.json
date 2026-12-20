@@ -27,9 +27,5 @@
     "analytics",
     "mcp"
   ],
-  "network": {
-    "hosts": [
-      "api.social-api.ai"
-    ]
-  }
+  "privacyPolicyUrl": "https://social-api.ai/privacy"
 }
