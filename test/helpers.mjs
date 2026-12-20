@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const COPY = [
-  'plugin.json', 'mcp.json', 'plugins/socialapi/.mcp.json', 'plugins/socialapi/.claude-plugin', 'plugins/socialapi/LICENSE', 'mcp_config.json', '.claude-plugin', '.agents', '.cursor-plugin',
+  'plugin.json', 'mcp.json', 'plugins/socialapi/.mcp.json', 'plugins/socialapi/.claude-plugin', 'plugins/socialapi/LICENSE', 'plugins/socialapi/README.md', 'mcp_config.json', '.claude-plugin', '.agents', '.cursor-plugin',
   '.antigravity-plugin', 'gemini-extension.json', 'package.json', 'hooks', 'assets', 'CHANGELOG.md', 'LICENSE',
 ];
 

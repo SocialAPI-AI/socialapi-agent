@@ -91,8 +91,8 @@ export function build(root = process.cwd(), outDir = join(root, 'dist')) {
   // The Claude plugin lives in plugins/socialapi, apart from the root's scripts and other hosts' files.
   // skills/ at the root is a symlink to plugins/socialapi/skills, read here so tests can use a plain folder.
   writeFileSync(claude, writeZip([
-    ...fileEntries(join(root, 'plugins/socialapi'), ['.claude-plugin', '.mcp.json', 'LICENSE']),
-    ...fileEntries(root, ['skills', 'README.md']),
+    ...fileEntries(join(root, 'plugins/socialapi'), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md']),
+    ...fileEntries(root, ['skills']),
   ]));
 
   return { claude, chatgpt };
