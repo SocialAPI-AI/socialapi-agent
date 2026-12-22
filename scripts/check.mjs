@@ -176,6 +176,17 @@ function checkManifests(json, errors) {
   }
 }
 
+// server.json is the MCP Registry entry. Its version is its own: the Registry takes each version once.
+function checkRegistryEntry(server, errors) {
+  if (!server) { errors.push('server.json: missing'); return; }
+  const { name, remotes, packages, description, version } = server;
+  if (name !== 'ai.social-api/socialapi') errors.push('server.json: name must be ai.social-api/socialapi');
+  if (remotes?.length !== 1 || remotes[0].type !== 'streamable-http' || remotes[0].url !== MCP_URL) errors.push(`server.json: remotes must hold one streamable-http address, ${MCP_URL}`);
+  if (packages !== undefined) errors.push('server.json: packages must be left out, the server is remote only');
+  if (!description || description.length > 100) errors.push(`server.json: description must have 1 to 100 characters, has ${description?.length ?? 0}`);
+  if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`server.json: version ${version} must be three numbers, such as 2.0.1`);
+}
+
 function checkToolNames(root, files, errors, tools, fields) {
   for (const rel of files.filter((f) => f.startsWith('skills/') && f.endsWith('.md'))) {
     const text = stripFences(readFileSync(join(root, rel), 'utf8'));
@@ -209,6 +220,7 @@ export function check(root = process.cwd()) {
   checkSkills(root, errors, tools);
   checkLinks(root, files, errors);
   checkManifests(json, errors);
+  checkRegistryEntry(json['server.json'], errors);
   if (tools) checkToolNames(root, files, errors, tools, new Set(json['tools.json'].fields || []));
   checkConfirmFirst(root, errors);
   return errors;

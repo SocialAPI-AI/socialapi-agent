@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.social-api/socialapi",
+  "title": "SocialAPI: social media MCP server",
+  "description": "Schedule posts and answer comments, DMs, reviews and mentions with this social media MCP server.",
+  "version": "2.0.0",
+  "websiteUrl": "https://social-api.ai",
+  "repository": {
+    "url": "https://github.com/SocialAPI-AI/socialapi-agent",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.social-api.ai/mcp"
+    }
+  ]
+}
