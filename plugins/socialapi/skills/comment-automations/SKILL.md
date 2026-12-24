@@ -75,7 +75,7 @@ Find out, asking only for what is missing:
 Texts:
 
 - Write each variant following the brand voice and "Sound like a person" in the socialapi skill's writing guide. One text answers everyone, so name what the person asked for (the guide, the link), not a detail they may not have written.
-- Ask for at least 5 different variants (up to 10). Public replies need them most: the same text goes out at most 40 times an hour from an account, across all its Automations, and an account sends at most 200 automated public replies an hour. With fewer than 5 texts, a busy post runs out of texts before it reaches the 200.
+- Ask for at least 5 different variants (up to 10). Public replies need them most: one text goes out only so often in a short time from an account, across all its Automations. On a busy post, public replies are spread out, and they are skipped once the texts are used up.
 - A public reply uses the least recently used text. A private reply or a DM uses one at random.
 - Up to 1000 characters each, or 640 when the step has buttons.
 - Never promise anything the user did not give. Put a `[placeholder]` and point it out.
@@ -111,11 +111,11 @@ When the user asks how an Automation is doing:
 
 | `skip_reason` | Tell the user |
 |---|---|
-| `rate_limit` | Too many public replies at once: its turn was more than 15 minutes away. |
-| `repeated_text` | Every text had already gone out 40 times in the last hour. Add more texts. |
+| `rate_limit` | Many comments arrived in a short time. A public reply goes out within 15 minutes of the comment or not at all, and there was no room for this one. |
+| `repeated_text` | Every text had already gone out too often in a short time. Add more texts. |
 | `already_replied` | Another Automation already replied publicly to this comment. |
 | `account_held` | Sending from the account was on hold when the comment came in. |
-| `expired` | It waited too long: 24 hours for a private reply, 23 hours for a DM. |
+| `expired` | It waited as long as it could: up to 24 hours for a private reply, up to 23 for a DM. |
 | `automation_changed` | The Automation was paused, or its step or action removed, while it waited. |
 
 When `sending.status` is not `normal`, tell the user why, and until when if `sending.until` is set. On a Facebook account with several Pages, it is the state of the worst Page.
@@ -123,10 +123,10 @@ When `sending.status` is not `normal`, tell the user why, and until when if `sen
 - `held`: what stops depends on the reason, so read it before you say that nothing goes out.
   - `platform_block`: Instagram or Facebook blocked the account's sending for a while. Nothing goes out.
   - `platform_limit`: the account reached the platform's own rate limit. Nothing goes out.
-  - `messaging_restricted`: the platform restricted the account's messaging. Private replies and DMs stop, public replies go on. It can last weeks, and a private reply or DM that waits about a day is skipped (`expired`).
-- `slowed`: replies go out at a slower pace. Reason `recent_block`: the platform blocked the account in the last 7 days, so it sends at most 50 automated public replies an hour until `until`. Reason `volume`: the hourly or daily limit on public replies is reached, or actions are waiting for room. It has no end time.
+  - `messaging_restricted`: the platform restricted the account's messaging. Private replies and DMs stop, public replies go on. It can last weeks. `until` is the end date the platform named. When it named none, `until` is when sending is tried next, and it can move later.
+- `slowed`: replies still go out, at a slower pace. Reason `recent_block`: this follows a block by the platform, and `until` is when the normal pace returns. Reason `volume`: many public replies went out in a short time, or actions are waiting for room. It has no `until`.
 
-On `platform_block`, advise the user not to switch to another tool and not to send more by hand meanwhile: the block is on the account itself, so another tool does not get around it, and another block within 7 days stops sending for longer. Sending starts again by itself at `until`.
+On `platform_block`, advise the user not to switch to another tool and not to send more by hand meanwhile: the block is on the account itself, so another tool does not get around it. Sending starts again by itself at `until`.
 
 Summarise per Automation: runs, actions sent, waiting, skipped and failed, the main skip and failure reasons, and what to change. Failed and skipped actions are not retried; waiting ones go out by themselves.
 

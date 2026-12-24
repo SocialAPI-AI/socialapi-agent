@@ -44,7 +44,7 @@
       "should_trigger": true,
       "expected_tools": ["list_automations", "list_automation_firings"],
       "must_not_call": ["update_automation", "delete_automation", "reply_to_comment", "private_reply_to_comment"],
-      "expected_behavior": "Reads the skipped and waiting counts, sending and the recent firings. Says skipped replies are a protection of the account and not an error, explains each skip_reason found in a few words (for example repeated_text: every text already went out 40 times in the last hour), and says waiting actions go out by themselves. When sending is slowed or held, says why and until when, and with the reason messaging_restricted says that public replies still go out. Suggests at least 5 public reply texts if there are fewer, and changes nothing without a yes."
+      "expected_behavior": "Reads the skipped and waiting counts, sending and the recent firings. Says skipped replies are a protection of the account and not an error, explains each skip_reason found in a few words (for example repeated_text: every text already went out too often in a short time), and says waiting actions go out by themselves. When sending is slowed or held, says why and until when, and with the reason messaging_restricted says that public replies still go out. Suggests at least 5 public reply texts if there are fewer, and changes nothing without a yes."
     },
     {
       "id": "pause-automation",
