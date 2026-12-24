@@ -27,6 +27,27 @@ test('fails loudly when a registration does not match the pattern', () => {
   assert.throws(() => toolNames('addTool(server, toolDef, handler)'), /update the pattern/);
 });
 
+test('reads platformTool registrations next to addTool ones, and skips the definition of platformTool', () => {
+  const go = `${GO}
+func platformTool[In, Out any](server *mcp.Server, name, title, desc string, call func(in In) (Out, error)) {}
+
+func registerXTools(server *mcp.Server) {
+	platformTool(server, "social_api_list_x_posts", "List X Posts",
+		"Read public posts on X.", listXPosts)
+	platformTool(server,
+		"social_api_mute_x_user", "Mute X User", "Mute an X user.", muteXUser)
+}
+`;
+  assert.deepEqual(toolNames(go).sort(), [
+    'social_api_list_accounts', 'social_api_list_x_posts', 'social_api_mute_x_user', 'social_api_update_account_permissions',
+  ]);
+});
+
+test('fails loudly when the name of a platformTool call is not plain text', () => {
+  assert.throws(() => toolNames('platformTool(server, toolName, "Title", "Description.", handler)'), /update the pattern/);
+  assert.throws(() => toolNames('platformTool(server, "social_api_"+name, "Title", "Description.", handler)'), /update the pattern/);
+});
+
 test('reads fields from json struct tags and from quoted literals that start with a tool verb', () => {
   const go = `
 type CreatePostInput struct {

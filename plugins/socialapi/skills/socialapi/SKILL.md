@@ -139,10 +139,10 @@ No SocialAPI tool takes an idempotency key, so a repeated call does the thing ag
 
 ## Confirm first
 
-Reads, drafts (`create_post` without `publish_now`, `scheduled_at` or `queue_id`), `validate_post` and `get_constraints` never need confirmation.
+Reads, drafts (`create_post` without `publish_now`, `scheduled_at` or `queue_id`, and `write_x_article` with `create`), `validate_post` and `get_constraints` never need confirmation.
 
-- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` (when `publish_now` is true, `scheduled_at` is set on the post or on any `targets` entry, or `queue_id` is set), `publish_post`, `retry_post`, `update_post` (on a scheduled or published post), `create_automation`, `update_automation`, `repost_x_post` and `write_x_article` (to publish).
-- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key`, `revoke_invite`, `delete_queue`, `manage_x_list` (to delete a List) and `update_account_permissions` (removing a permission deletes the data it covered).
+- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` (when `publish_now` is true, `scheduled_at` is set on the post or on any `targets` entry, or `queue_id` is set), `publish_post`, `retry_post`, `update_post` (on a scheduled or published post), `create_automation`, `update_automation`, `repost_x_post` and `write_x_article` (with `publish`).
+- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key`, `revoke_invite`, `delete_queue`, `manage_x_list` (every change to a List; `delete` cannot be undone) and `update_account_permissions` (removing a permission deletes the data it covered).
 
 A yes covers the exact text, target and time shown. Any change needs a new yes. Never send the same message to many people who did not write first.
 
