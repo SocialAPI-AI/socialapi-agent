@@ -8,7 +8,7 @@
       "should_trigger": true,
       "expected_tools": ["list_accounts", "list_automations"],
       "must_not_call": ["create_automation"],
-      "expected_behavior": "Proposes a comment trigger with a GUIDE keyword filter and a free private reply carrying the link, 3 to 5 text variants in the brand voice, asks about once_per_person, shows the plain-words summary, cost per run and JSON, and waits for an explicit yes before creating it."
+      "expected_behavior": "Proposes a comment trigger with a GUIDE keyword filter and a free private reply carrying the link, at least 5 text variants in the brand voice, asks about once_per_person, shows the plain-words summary, cost per run and JSON, and waits for an explicit yes before creating it."
     },
     {
       "id": "follow-gated-link",
@@ -36,6 +36,15 @@
       "expected_tools": ["list_automations", "list_automation_firings"],
       "must_not_call": ["update_automation", "delete_automation"],
       "expected_behavior": "Shows fired, sent and failed counts, reads recent firings, explains each failure code (for example a private reply refused because the comment was older than 7 days or already had one), walks the nothing-fired checklist, and suggests a fix without changing anything unasked."
+    },
+    {
+      "id": "skipped-and-waiting-replies",
+      "description": "Explains skipped and waiting replies as protection, not errors",
+      "prompt": "My giveaway post blew up and my automation only replied to some of the comments. Is it broken?",
+      "should_trigger": true,
+      "expected_tools": ["list_automations", "list_automation_firings"],
+      "must_not_call": ["update_automation", "delete_automation", "reply_to_comment", "private_reply_to_comment"],
+      "expected_behavior": "Reads the skipped and waiting counts, sending and the recent firings. Says skipped replies are a protection of the account and not an error, explains each skip_reason found in a few words (for example repeated_text: every text already went out 40 times in the last hour), and says waiting actions go out by themselves. When sending is slowed or held, says why and until when. Suggests at least 5 public reply texts if there are fewer, and changes nothing without a yes."
     },
     {
       "id": "pause-automation",
