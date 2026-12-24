@@ -89,13 +89,13 @@ A reply to Ana, who wrote "Lovely cake, but we waited 40 minutes for two coffees
 
 ## X
 
-- **Length:** 280 characters per post. A longer message becomes a thread with `segments`, each segment its own post.
+- **Length:** 280 characters per post, where a link counts 23 and an emoji 2. An account with a paid X subscription can write longer: `validate_post` with `account_ids` applies its own limit. A longer message becomes a thread with `segments`, each segment its own post.
 - **Opening line:** the post is the opening line. Put the point first and cut every word that does not carry weight.
 - **Structure:** one post, one idea. In a thread, the first post must stand alone and say what follows; number the posts only when order matters.
 - **Hashtags:** one at most, often none.
 - **Links:** clickable, but a link takes room: put it in the last segment of a thread rather than the first.
-- **Formats that work:** a short opinion, a useful fact, a question, a thread of tips; an image makes a post stand out.
-- **Media needs:** optional. Up to 4 images (JPEG, PNG, GIF or WebP, up to 5 MB) or one MP4 video up to 140 seconds and 512 MB.
+- **Formats that work:** a short opinion, a useful fact, a question, a thread of tips, a poll; an image makes a post stand out, and each segment can have its own.
+- **Media needs:** optional. Up to 20 photos (JPEG, PNG or WebP, up to 5 MB), one GIF up to 15 MB, or one MP4 video up to 140 seconds and 512 MB (more with X Premium). Describe photos in `platform_data.twitter.alt_texts`.
 
 ## YouTube
 

@@ -53,6 +53,8 @@ The two comment id forms only partly mix:
 | `list_posts` | 25 | 100 | `cursor`, null on the last page |
 | `list_media` | 25 | 100 | `next_cursor`, absent on the last page |
 | `list_events` | 50 | 100 | `next_cursor`, absent on the last page |
+| `list_x_posts`, `list_x_users`, `get_x_library` | 10 | 100 | `next_cursor`, absent on the last page. `search` and `quotes` of `list_x_posts` take at least 10, `liked` at least 5 |
+| `explore_x` | 10 | 100 (`trends` 50) | `next_cursor` for `post_counts` and `communities` only. `communities` takes at least 10 |
 | `list_webhook_deliveries` | 50 | 100 | `next_cursor`, empty on the last page |
 | `list_automation_firings` | 20 | 100 | `next_cursor`, empty on the last page |
 | `preview_queue` | `count` 10 | 100 | none |
@@ -77,10 +79,10 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 
 | Tool | Notes |
 |---|---|
-| `list_accounts` | Optional `brand_id`. Each account carries `id`, `platform`, `username`, `brand_id`, `status` (`active` or needs reconnecting) and platform metadata such as follower counts. LinkedIn accounts carry `connection_type` `profile` or `organization`. |
-| `connect_account` | `platform`, optional `brand_id` (a new brand is created when omitted), `metadata` (TikTok `connection_type: "creator"`; LinkedIn `connection_type` `profile` or `organization`; Instagram `connection_type: "facebook_login"`), `permissions`, and for WhatsApp `onboarding` (`cloud_api` default, or `business_app`). OAuth platforms return an `auth_url` for the user to open, and the account connects once they approve. Telegram, Bluesky and App Store Connect connect immediately and return the `account_id`. A WhatsApp Business account with several numbers cannot finish here. |
+| `list_accounts` | Optional `brand_id`. Each account carries `id`, `platform`, `username`, `brand_id`, `status` (`active` or needs reconnecting) and platform metadata such as follower counts. LinkedIn accounts carry `connection_type` `profile` or `organization`, X accounts the `extra_permissions` they hold. |
+| `connect_account` | `platform`, optional `brand_id` (a new brand is created when omitted), `metadata` (TikTok `connection_type: "creator"`; LinkedIn `connection_type` `profile` or `organization`; Instagram `connection_type: "facebook_login"`), `permissions`, for WhatsApp `onboarding` (`cloud_api` default, or `business_app`), and for X `extra_permissions` (`bookmarks`, `lists`, `mutes`, `followers`, `likes`, `spaces`: requested only when named, kept on a reconnect). OAuth platforms return an `auth_url` for the user to open, and the account connects once they approve. Telegram, Bluesky and App Store Connect connect immediately and return the `account_id`. A WhatsApp Business account with several numbers cannot finish here. |
 | `list_pending_profiles`, `select_pending_profile` | Finish a `selection_required` connection with its `connection_id`: Google, LinkedIn and WhatsApp take one `platform_account_id`; Facebook (and Instagram through Facebook Login) takes `page_ids`. Expires after 30 minutes, first selection wins. |
-| `update_account_permissions` | `account_id`, and `permissions` (the full new list) or `unrestricted: true`. Values: `posts.read`, `posts.write`, `comments.read`, `comments.write`, `messages.read`, `messages.write`, `reviews.read`, `reviews.write`, `analytics.read`. Removing a permission immediately deletes the comments, messages, analytics and outside posts it covered; adding it back does not restore them. Adding one the platform did not grant needs a reconnect: read `effective_permissions`. |
+| `update_account_permissions` | `account_id`, and `permissions` (the full new list) or `unrestricted: true`. Values: `posts.read`, `posts.write`, `comments.read`, `comments.write`, `messages.read`, `messages.write`, `reviews.read`, `reviews.write`, `analytics.read`. Removing a permission immediately deletes the comments, messages, analytics and outside posts it covered; adding it back does not restore them. Adding one the platform did not grant needs a reconnect: read `effective_permissions`. X accounts also take two switches, off by default and billed by X: `post_series_enabled` (daily history of the account's posts) and `realtime_events_enabled` (webhook events as they happen; needs the Bearer Token of the X app saved in the X credentials). |
 | `disconnect_account` | Irreversible. Scheduled posts aimed at the account will fail. Connecting it again creates a new `account_id`. |
 | `get_creator_info` | TikTok only: whether the account can post now, maximum video duration, the privacy levels it may use, comment, duet and stitch settings. Read it before every TikTok post. |
 | `create_invite`, `list_invites`, `revoke_invite` | A one-time link letting someone else connect their account to a brand: `brand_id`, `platform`, `expires_in_days` 1, 3, 7 (default), 14 or 30, optional `permissions`. Telegram, Bluesky and App Store Connect take no invites. |
@@ -99,7 +101,7 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 |---|---|
 | `get_me`, `patch_me` | Plan tier (`free`, `starter`, `pro`, `business`, `enterprise`), onboarding flag, `lock_accounts_to_brand`. `patch_me` sets `lock_accounts_to_brand` or marks onboarding done. |
 | `get_usage` | `brands_used`/`brands_limit`, `posts_used`/`posts_limit`, `interactions_used`/`interactions_limit`, `period_start`, `period_end`. -1 means unlimited. |
-| `get_account_limits` | The platform's own quotas for one account: Instagram, Threads, YouTube, WhatsApp and Bluesky. X returns an empty map. It returns no usable quota for Zalo: do not call it for a Zalo account. The others return `resource.not_supported`. |
+| `get_account_limits` | The platform's own quotas for one account: Instagram, Threads, YouTube, WhatsApp and Bluesky. On X, the credits (in US cents) and monthly post reads of the user's X developer app. It returns no usable quota for Zalo: do not call it for a Zalo account. The others return `resource.not_supported`. |
 | `list_keys`, `revoke_key` | API key metadata (`id`, `name`, `preview`, `is_active`, `last_used_at`). No tool creates a key or deletes the SocialAPI account: both are done in the dashboard. |
 | `send_feedback` | `type` (`bug`, `feature_request` or `general`) and `message`. The SocialAPI team is notified. |
 | `report_missing_capability` | `context`: the capability needed and what it would accomplish, people described by role. Returns `{"status": "received"}`. |
@@ -109,10 +111,10 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 | Tool | Notes |
 |---|---|
 | `list_inbox_posts` | The accounts' posts with their comment counts, including posts with none: `min_comments: 1` keeps only commented posts. Filters `account_id`, `brand_id`, `page_id`, `platform`, `min_comments`, `since`. `since` and `sort_by: date` (default) use the post's publish date, not its latest comment; `sort_by: comments` sorts by comment count. `sort_order` `desc` (default) or `asc`. Rows: `id`, `account_id`, `platform`, `content`, `permalink`, `comment_count`, `published_at`. |
-| `list_post_comments` | Needs `inbox_post_id` and `account_id`. The order depends on the platform. Rows: `platform_id`, `text`, `author_name`, `author_username`, `is_owner`, `has_replies`, `is_hidden`, `parent_id`, `created_at`, plus like and reply counts. |
+| `list_post_comments` | Needs `inbox_post_id` and `account_id`. The order depends on the platform. On X, comments on a post older than 7 days need an X app with full-archive access. Rows: `platform_id`, `text`, `author_name`, `author_username`, `is_owner`, `has_replies`, `is_hidden`, `parent_id`, `created_at`, plus like and reply counts. |
 | `get_comment_replies` | `account_id` and `comment_id`, optional `since`. |
-| `reply_to_comment` | `account_id`, `post_id`, optional `comment_id` to answer that comment rather than the post, `text` up to 2200 bytes. On Instagram, `comment_id` is required. Returns the new reply's `comment_id`. 1 interaction credit. |
-| `private_reply_to_comment` | Answers the commenter by DM. `account_id`, `post_id`, `comment_id`, `text` up to 1000 bytes, optional 1 to 3 `buttons`. Instagram and Facebook, once per comment, within 7 days of it. Free. |
+| `reply_to_comment` | `account_id`, `post_id`, optional `comment_id` to answer that comment rather than the post, `text` up to 2200 bytes. On Instagram, `comment_id` is required. On Facebook and X, `attachment` adds one image (`source_type` `url` or `media_id`, `source`). X accepts a reply only to a post or comment that mentions or quotes the account, or that the account wrote. Returns the new reply's `comment_id`. 1 interaction credit. |
+| `private_reply_to_comment` | Answers the commenter by DM. `account_id`, `post_id`, `comment_id`, `text` up to 1000 bytes, optional 1 to 3 `buttons`. Instagram and Facebook, once per comment, within 7 days of it. X: text only. Free. |
 | `hide_comment`, `unhide_comment`, `like_comment`, `unlike_comment`, `delete_comment` | `account_id`, `post_id`, `comment_id`. Always pass `post_id`: on accounts with several Pages it selects the Page that acts. `delete_comment` is irreversible. Free. |
 | `moderate_comment` | `account_id`, `interaction_id` (`sapi_cmt_...`), `action` `hide`, `unhide` or `delete` (irreversible). |
 
@@ -120,10 +122,10 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 
 | Tool | Notes |
 |---|---|
-| `list_conversations` | Filters `account_id`, `brand_id`, `page_id`, `platform`, `status` (`active` default, or `archived`). Rows: `id`, `account_id`, `platform`, `participant_name`, `last_message`, `last_message_at`, `status`, `unread_count`. |
+| `list_conversations` | Filters `account_id`, `brand_id`, `page_id`, `platform`, `status` (`active` default, or `archived`). Rows: `id`, `account_id`, `platform`, `participant_name`, `last_message`, `last_message_at`, `status`, `unread_count`, `encrypted` (true for a chat X encrypts: read and answer it in X). |
 | `list_messages` | `thread_id`. Newest first. Rows: `id`, `direction` (`incoming` or `outgoing`), `text`, `sender_name`, `attachment_type`, `attachment_url`, `created_at`, `status`. |
 | `get_conversation`, `update_conversation`, `mark_conversation_read` | `thread_id`. `update_conversation` sets `status` to `active` or `archived`. `mark_conversation_read` resets the unread count in SocialAPI only; the person sees nothing. |
-| `send_dm` | Replies in an existing conversation; it cannot start a new one. `account_id`, `thread_id`, `text` up to 1000 bytes. Instagram and Facebook accept `quick_replies` (up to 13, labels up to 20 characters) or `buttons` (1 to 3, `url` or `postback`, labels up to 20 characters); WhatsApp accepts up to 3 postback buttons or one url button. Taps come back as `dm.postback` webhook events. `message_tag: HUMAN_AGENT` (Instagram Login, once enabled) extends the 24 hour window to 7 days for a reply a team member wrote. 1 interaction credit. |
+| `send_dm` | Replies in an existing conversation; it cannot start a new one. `account_id`, `thread_id`, `text` up to 1000 bytes. Instagram and Facebook accept `quick_replies` (up to 13, labels up to 20 characters) or `buttons` (1 to 3, `url` or `postback`, labels up to 20 characters); WhatsApp accepts up to 3 postback buttons or one url button. Taps come back as `dm.postback` webhook events. X takes text, in group chats too; `platform.twitter.chat_encrypted` means X encrypts the chat: it can be answered only in X. `message_tag: HUMAN_AGENT` (Instagram Login, once enabled) extends the 24 hour window to 7 days for a reply a team member wrote. 1 interaction credit. |
 | `send_sender_action` | `account_id`, `thread_id`, `action` `typing_on`, `typing_off` or `mark_seen`. Instagram, Facebook and WhatsApp. Visible to the person. Free. |
 
 ## Inbox: reviews, mentions, stories (6)
@@ -133,8 +135,8 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 | `list_review_accounts` | Google Business Profile and App Store Connect accounts, each with its rating summary and status. Optional `platform`. |
 | `get_reviews` | `account_id`, `order` (`newest`, `rating_asc`, `rating_desc`). An account whose platform has no reviews returns `account.platform_unsupported`. |
 | `reply_to_review` | `account_id`, `review_id`, `text` up to 2200 bytes. Returns `reply_id` and `state` (`PENDING`, `APPROVED` or `REJECTED` on Google). A review has one business reply: replying again replaces it. App Store responses can take 24 hours to appear. 1 interaction credit. |
-| `get_mentions` | Posts and comments by others that mention or tag the account. Optional `since`. Rows carry `id` (`sapi_mnt_...`), `author`, `content`, `permalink`, `received_at`. |
-| `reply_to_mention` | `account_id`, `media_id` (the mention `id` or the post it is on), `comment_id` only when the mention is inside a comment, `text` (up to 2200 bytes on Instagram and Facebook, the platform's post length on Threads and Bluesky). Not on X. 1 interaction credit. |
+| `get_mentions` | Posts and comments by others that mention or tag the account. Optional `since`, or on X `since_id` (a mention or post id). Rows carry `id` (`sapi_mnt_...`), `author`, `content`, `permalink`, `received_at`. |
+| `reply_to_mention` | `account_id`, `media_id` (the mention `id` or the post it is on), `comment_id` only when the mention is inside a comment, `text` (up to 2200 bytes on Instagram and Facebook, the platform's post length on Threads, Bluesky and X). 1 interaction credit. |
 | `list_instagram_stories` | The account's stories still live, each expiring about 24 hours after posting. |
 
 ## Publishing (12)
@@ -143,22 +145,22 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 |---|---|
 | `list_posts` | Filters `status` (`draft`, `scheduled`, `publishing`, `published`, `partial`, `failed`, `cancelled`), `platform`, `account_ids` (comma separated), `brand_id`, `page_id`, `from`, `to`, `search`, `sort` (`scheduled_asc` default, `scheduled_desc`, `created_asc`, `created_desc`), `hidden`. |
 | `create_post` | See below. |
-| `update_post` | `post_id`. Only `draft`, `scheduled` or `failed` posts take every field; `targets` replaces the whole list; `queue_id` moves the post to a Queue's earliest free time (`""` takes it out and keeps its time). A published or partial post accepts only `text` (and the Google button), edited in place on Google Business Profile and on Facebook Page text, photo and album posts; other accounts are listed in `not_updated_account_ids`. Free. |
+| `update_post` | `post_id`. Only `draft`, `scheduled` or `failed` posts take every field; `targets` replaces the whole list; `queue_id` moves the post to a Queue's earliest free time (`""` takes it out and keeps its time). A published or partial post accepts only `text` (and the Google button), edited on Google Business Profile, on Facebook Page text, photo and album posts, and on X (5 edits in the 30 minutes after publishing, paid X subscription only, new `platform_post_id`, billed by X as a new post); other accounts are listed in `not_updated_account_ids`. Free. |
 | `publish_post` | Publishes a `draft` or `scheduled` post now. 1 post credit, even for a scheduled post. |
 | `delete_post` | Deletes a draft, scheduled or failed post entirely, or removes a published one from each platform. `results` reports each target as `deleted`, `not_supported` (TikTok, Instagram Login) or `failed`. |
 | `unpublish_post` | Removes the post from one platform (`account_id`) or all, keeping the record. Not on TikTok or Instagram Login. |
 | `retry_post` | `failed` or `partial` posts only: resends every target that failed or was edited since. 1 post credit. |
 | `get_post` | Delivery status per target, with each target's `error`, and engagement. |
-| `get_post_metrics`, `get_posts_metrics` | Current engagement fetched live from each platform, for one post or 1 to 20 `post_ids`. |
+| `get_post_metrics`, `get_posts_metrics` | Current engagement fetched live from each platform, for one post or 1 to 20 `post_ids`. For one X post of the last 30 days, `private_metrics: true` adds what X shows only its author. |
 | `validate_post` | `text`, `account_ids` (preferred) or `platforms`, `media`, `segments`, `platform_data`. Returns `{valid, errors, warnings}`, each issue with `platform`, `field`, `message`, and `target` or `segment_index` when relevant. |
-| `get_constraints` | Per-platform limits: `text` (`max_length`, `counting_mode` `chars`, `utf16` or `bytes`, `max_hashtags`, `max_mentions`), `media` (types, sizes, durations), `carousel` (min and max items), `scheduling`. |
+| `get_constraints` | Per-platform limits: `text` (`max_length`, `counting_mode` `chars`, `utf16`, `bytes` or `weighted`, `max_hashtags`, `max_mentions`), `media` (types, sizes, durations), `carousel` (min and max items), `scheduling`. |
 
 `create_post` fields:
-- `text` is always sent; it may be `""` when every target sets its own. Also `title` (YouTube, and the title of a LinkedIn document), `media`, `visibility` (`public` default, `private`, `unlisted`), `first_comment`.
+- `text` is always sent; it may be `""` when every target sets its own. Also `title` (YouTube, and the title of a LinkedIn document), `media`, `visibility` (`public` default, `private`, `unlisted`), `first_comment` (Instagram, Facebook, YouTube, and X, where it is a reply of up to 280 characters that X bills as a second post).
 - `publish_now: true` publishes, `scheduled_at` schedules, `queue_id` takes a Queue's earliest free time, none of them saves a draft. `queue_id` cannot be combined with the other two.
 - `stagger`: `{min_seconds, max_seconds}` (at most 86400) publishes the targets one after another in listed order; needs immediate publishing or `scheduled_at`.
 - `targets[]`: `account_id`, plus `page_id` or `board_id`, and per-target overrides of `text`, `title`, `media`, `first_comment`, `visibility`, `scheduled_at`, `platform_data`.
-- `segments[]`: follow-up posts chained after the main one as an X thread. Other platforms ignore them.
+- `segments[]`: follow-up posts chained after the main one as an X thread, each with `text` and its own `media` (up to 20 photos, one GIF or one video). Other platforms ignore them.
 - `platform_data` keyed by platform, for example `{"instagram": {"content_type": "reel"}}` or `{"tiktok": {"privacy_level": "PUBLIC_TO_EVERYONE"}}`. A target's own `platform_data` is flat (no platform key) and wins on conflicts. The fields per platform are in the platform reference.
 - The same title and text on the same account, created in the last 24 hours and now published, is refused (`resource.conflict`) unless `skip_duplicate_check: true`.
 - 1 post credit when it publishes, schedules or queues, whatever the number of targets; free as a draft.
@@ -204,6 +206,22 @@ The three history tools take `from` and `to` as `YYYY-MM-DD` (default: the 30 da
 - A `flow` is a per-day count: sum it over the range.
 - On a brand, a day with a lower `subjects_counted` had fewer accounts reporting. Its lower total is a gap in the data, not a decline.
 
+## X (9)
+
+X accounts only. Each tool takes `account_id` and an `action`. They cost no SocialAPI credit, but X bills the user's own X developer app, for reads usually per item returned: keep `limit` low, and say so before a large read. An action marked with an extra permission returns `account.extra_permission_missing` without it: connect the account again with `extra_permissions`.
+
+| Tool | Actions |
+|---|---|
+| `list_x_posts` | `get`, `quotes`, `reposts` (`post_id`); `search` (`query` in X's search language, last 7 days, or since March 2006 with `archive: true`; `start_time`, `end_time`); `bookmarks` (extra `bookmarks`); `liked` (extra `likes`); `list` (`list_id`, extra `lists`). |
+| `list_x_users` | `lookup` (up to 100 `ids` or `usernames`); `search` (`query`); `reposted_by` (`post_id`); `liked_by` (`post_id`, extra `likes`); `followers`, `following` (extra `followers`); `muted` (extra `mutes`); `list_members` (`list_id`, extra `lists`). |
+| `get_x_library` | `bookmark_folders`, `bookmark_folder_posts` (`folder_id`; post ids only) (extra `bookmarks`); `lists`, `list` (`list_id`) (extra `lists`). |
+| `explore_x` | `post_counts` (`query`, `granularity` `minute`, `hour` or `day`; `archive: true` needs the saved Bearer Token); `trends` (`woeid`, `1` is the world); `news`, `communities` (`query`); `community` (`community_id`, extra `lists`); `spaces` (`space_ids`, `creator_ids` or `query`), `space` (`space_id`) (extra `spaces`). |
+| `repost_x_post` | `repost`, `undo` (`post_id`). |
+| `update_x_bookmark` | `add` (optional `folder_id`), `remove` (`post_id`). Extra `bookmarks`. |
+| `manage_x_list` | `create` (`name` up to 25 characters, `description` up to 100, `private`), `update`, `delete` (cannot be undone), `add_member`, `remove_member` (`user_id`). Extra `lists`. |
+| `mute_x_user` | `mute`, `unmute` (`user_id`). Extra `mutes`. |
+| `write_x_article` | `create` a draft (`article` with `title` and `content_state`), `publish` (`article_id`). Needs a paid X subscription. X allows 10 Article requests per account in 24 hours. |
+
 ## Automations (6)
 
 Automations answer matching comments or DMs automatically. They work on Instagram and Facebook accounts only, up to 50 per account (`automation.limit_reached`). Other platforms return `automation.platform_unsupported`.
@@ -242,9 +260,11 @@ The URL must be HTTPS. The HMAC-SHA256 signing secret is returned once at creati
 
 Every event `create_webhook` accepts:
 - Posts: `post.scheduled`, `post.published`, `post.failed`, `post.partial`, `post.updated`, `post.deleted`, `post.unpublished`, `post.retried`
-- Comments, reviews, mentions: `comment.received`, `review.received`, `review.updated`, `mention.received`
+- Comments, reviews, mentions: `comment.received`, `review.received`, `review.updated`, `mention.received`, `repost.received` (X only)
 - DMs: `dm.received`, `dm.sent`, `dm.deleted`, `dm.referral`, `dm.postback`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed`
 - Accounts: `account.connected`, `account.disconnected`, `account.updated`, `page.removed`
+
+On X, replies, mentions, quotes, reposts and DMs reach webhooks as they happen only while `realtime_events_enabled` is on.
 
 ## Activity log (2)
 

@@ -57,6 +57,8 @@ DMs:
 
 Mentions: `get_mentions` per account (Instagram, Facebook, Threads, X, Bluesky, LinkedIn Pages, TikTok Business accounts) lists posts and comments that tag the account; `reply_to_mention` answers where the platform allows it.
 
+X refuses a public reply to a comment that answers someone else and neither mentions nor quotes the account: draft none for it. X encrypts a conversation with `encrypted: true`: say it can be read and answered only in X.
+
 Report by brand and account, quote what people wrote, and draft replies following "Sound like a person" in the socialapi skill's writing guide (references/writing.md). Send nothing until the user approves a specific text (see Confirm first).
 
 ## Reviews
@@ -98,7 +100,7 @@ A Queue is a brand's weekly list of posting times in one IANA timezone. `create_
 - `stagger` (`min_seconds`, `max_seconds`) spreads the targets one after another instead of publishing them all at once; it needs immediate publishing or `scheduled_at`.
 - TikTok: call `get_creator_info` first and use a privacy level it lists.
 - Publishing finishes in the background: the call returns status `publishing`. Check `get_post` until it reads `published`, `partial` or `failed` before saying it worked. A target still `publishing` is not a failure: do not retry it, it may already be live. `retry_post` resends the failed targets of a `failed` or `partial` post.
-- `update_post` edits a `draft`, `scheduled` or `failed` post. A published post's text can be edited only on Google Business Profile and on Facebook Page text, photo and album posts.
+- `update_post` edits a `draft`, `scheduled` or `failed` post. A published post's text can be edited only on Google Business Profile, on Facebook Page text, photo and album posts, and on X (within 30 minutes of publishing, with a paid X subscription).
 
 ## Media
 
@@ -116,6 +118,8 @@ A Queue is a brand's weekly list of posting times in one IANA timezone. `create_
 ## Credits
 
 One interaction credit: `reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`. One post credit: `create_post` when it publishes, schedules or queues, `publish_post` (even for a post already scheduled), `retry_post`. A post costs one credit whatever the number of targets. Everything else is free, including drafts, reads, `private_reply_to_comment`, hiding, liking and deleting comments, typing indicators, and managing brands, Queues, Automations and webhooks. The free plan allows 2 brands, 10 posts and 50 interactions a billing period; paid plans have unlimited posts and interactions. `get_usage` shows what is left (-1 means unlimited) and `period_end`, when credits reset.
+
+X charges the user's own X developer app for what is read and written on X, even where SocialAPI takes no credit. Say so before a large read on X, and keep `limit` low. `get_account_limits` shows the credits left on that app.
 
 ## Rate limits
 
@@ -135,10 +139,10 @@ No SocialAPI tool takes an idempotency key, so a repeated call does the thing ag
 
 ## Confirm first
 
-Reads, drafts (`create_post` without `publish_now`, `scheduled_at` or `queue_id`), `validate_post` and `get_constraints` never need confirmation.
+Reads, drafts (`create_post` without `publish_now`, `scheduled_at` or `queue_id`, and `write_x_article` with `create`), `validate_post` and `get_constraints` never need confirmation.
 
-- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` (when `publish_now` is true, `scheduled_at` is set on the post or on any `targets` entry, or `queue_id` is set), `publish_post`, `retry_post`, `update_post` (on a scheduled or published post), `create_automation` and `update_automation`.
-- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key`, `revoke_invite`, `delete_queue` and `update_account_permissions` (removing a permission deletes the data it covered).
+- **Reaches people or goes public**: show the exact text, the target (brand, account, and the post, comment, review or person) and the time, and wait for the user's yes before `reply_to_comment`, `private_reply_to_comment`, `send_dm`, `reply_to_review`, `reply_to_mention`, `create_post` (when `publish_now` is true, `scheduled_at` is set on the post or on any `targets` entry, or `queue_id` is set), `publish_post`, `retry_post`, `update_post` (on a scheduled or published post), `create_automation`, `update_automation`, `repost_x_post` and `write_x_article` (with `publish`).
+- **Irreversible**: name what disappears and wait for a yes before `delete_comment`, `moderate_comment`, `delete_post`, `unpublish_post`, `delete_media`, `delete_brand` (disconnects all its accounts), `disconnect_account`, `delete_automation`, `delete_webhook`, `revoke_key`, `revoke_invite`, `delete_queue`, `manage_x_list` (every change to a List; `delete` cannot be undone) and `update_account_permissions` (removing a permission deletes the data it covered).
 
 A yes covers the exact text, target and time shown. Any change needs a new yes. Never send the same message to many people who did not write first.
 
@@ -153,6 +157,9 @@ A failed call returns `{"error": "...", "code": "..."}` with extra fields, or a 
 | `billing.platform_not_available` | That platform or account type is not open to this SocialAPI account. |
 | `account.reconnection_required`, `platform.<name>.auth`, `platform.<name>.unauthorized`, `platform.<name>.insufficient_scope` | The account must be reconnected: `connect_account`. |
 | `account.permission_missing`, `auth.insufficient_scope` | The account or API key lacks that permission (`required_scope` names it). Nothing was charged. |
+| `account.extra_permission_missing` | X only: `connect_account` again with the `extra_permissions` value the message names. |
+| `platform.twitter.reply_restricted`, `platform.twitter.chat_encrypted` | X does not allow this reply, or encrypts this chat. Do not retry: the user can answer in X. |
+| `platform.twitter.usage_capped`, `platform.twitter.subscription_required` | The user's X developer app is out of credits or at its spending limit, or the X account needs a paid X subscription. Only the user can change that, at X. |
 | `platform.<name>.window_closed`, `messaging.human_agent_window_closed` | Instagram and Facebook only accept a DM within 24 hours of the person's last message. `message_tag: HUMAN_AGENT` extends Instagram (Instagram Login) to 7 days only for a reply a person on the team wrote, and only once support enabled it (`messaging.tag_not_enabled` otherwise). Otherwise say the window has closed. |
 | `platform.<name>.private_reply_ineligible` | A private reply was already sent for that comment, or the comment is older than 7 days. |
 | `validation.post_limit_exhausted`, `validation.interaction_limit_exhausted`, `billing.*` | Plan limit reached. `get_usage` shows when it resets. Do not retry. |

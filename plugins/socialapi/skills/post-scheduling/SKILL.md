@@ -60,7 +60,7 @@ One `create_post` per post (per time slot). Inside it, one target per account, e
 - YouTube: a `title` is required. Pinterest: `platform_data.pinterest.title` and `link`.
 - LinkedIn: a link goes in `article_url`, not in the text. Facebook: `link` for a preview card.
 - Google Business Profile: `topicType` (`STANDARD`, `EVENT`, `OFFER`) and a `callToAction` button instead of a URL in the text.
-- X: a longer message becomes a thread with `segments`. Threads and Bluesky publish one post each.
+- X: a longer message becomes a thread with `segments`, each with its own `media` when it needs some. `platform_data.twitter` takes a `poll` (no media), `alt_texts` for photos and `reply_settings`. Threads and Bluesky publish one post each.
 
 Run `validate_post` on every draft with `account_ids`, the target's text, the media, any `segments` and the same `platform_data` you will publish with. Fix every `errors` entry and run it again; keep `warnings` for the table. Call `get_constraints` when you need an exact limit.
 
@@ -76,7 +76,7 @@ Before anything is saved as scheduled or published, show one table, one row per 
 | Tue 20 Oct 2026, 09:00 Europe/Paris (07:00 UTC) | Instagram | @acme | full text | missing image | needs an image |
 
 - **Date and time:** in the user's timezone with its name and in UTC; "draft, no time" for drafts; "queue: next free time" with the time `preview_queue` showed.
-- **Text:** the full text, not a summary, with the thread segments numbered.
+- **Text:** the full text, not a summary, with the thread segments numbered, each with its media, and the `first_comment` when there is one.
 - **Status:** `validate_post` result: valid, a warning in plain words, or what still blocks it.
 
 Under the table, say what will happen and ask one question, for example: "Save these 5 as drafts (free), schedule them at these times, or publish now? Scheduling or publishing uses 1 post credit per post." When more than 10 posts would be scheduled, call `get_usage` first and say how many post credits are left.
@@ -90,7 +90,7 @@ Do what the user approved, nothing more:
 - **Queue:** `create_post` with `queue_id` (`"default"` or a Queue id) and no `scheduled_at`. Never copy a time from `preview_queue` into `scheduled_at`.
 - **Publish now:** `create_post` with `"publish_now": true`.
 - **Existing drafts:** `update_post` with `scheduled_at` or `queue_id` schedules a draft; `publish_post` publishes a draft or scheduled post now.
-- **Moving or editing a scheduled post:** `list_posts` with `status: scheduled` to find it, show the new version in the review table next to the old one, then `update_post` after a yes. A published post can only have its text edited, and only on Google Business Profile and on Facebook Page text, photo and album posts.
+- **Moving or editing a scheduled post:** `list_posts` with `status: scheduled` to find it, show the new version in the review table next to the old one, then `update_post` after a yes. A published post can only have its text edited, and only on Google Business Profile, on Facebook Page text, photo and album posts, and on X. X allows 5 edits in the 30 minutes after publishing, only with a paid X subscription, and bills each one as a new post.
 
 The same text on the same account within 24 hours is refused (`resource.conflict`). Set `skip_duplicate_check: true` only when the user says they want the same post again.
 
