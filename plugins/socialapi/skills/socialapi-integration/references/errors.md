@@ -44,6 +44,9 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 403 | `auth.insufficient_scope` | The scoped key lacks the scope in `meta.required_scope` |
 | 402 | `billing.past_due` | Subscription payment failed. Every endpoint except `/v1/users/me` and `/v1/billing/*` refuses. Alert an operator |
 | 403 | `account.permission_missing` | The connected account lacks the permission in `meta.permission` |
+| 403 | `account.extra_permission_missing` | X only: connect the account again with the value of `meta.extra_permission` in `extra_permissions` |
+| 402 | `platform.twitter.usage_capped` | The customer's X developer app is out of credits or at its spending limit. Do not retry: they add credits at X |
+| 403 | `platform.twitter.reply_restricted`, `platform.twitter.chat_encrypted`, `platform.twitter.subscription_required` | X does not allow this reply, encrypts this chat, or asks for a paid X subscription. Do not retry |
 | 403 | `account.reconnection_required` | The account's token is dead: ask the user to reconnect |
 | 401 | `platform.<name>.auth` | Same: reconnect |
 | 400 | `validation.body_invalid`, `validation.field_required`, `validation.field_invalid` | Fix the request; show `meta.field` |
@@ -146,6 +149,7 @@ Send `limit`, read the next cursor, send it back as `cursor` with exactly the sa
 | `GET /v1/inbox/reviews/{account_id}` | 20 | 50 | `pagination.next_cursor` |
 | `GET /v1/accounts/{account_id}/mentions` | 20 | 100 | `next_cursor` |
 | `GET /v1/automations/{automation_id}/firings` | 20 | 100 | `next_cursor` |
+| Lists under `/v1/platforms/twitter/accounts/{account_id}/` | 10 | 100 | `pagination.next_cursor` |
 | `GET /v1/media` | 50 | 100 | `next_cursor` |
 | `GET /v1/webhooks/{webhook_id}/deliveries` | 50 | 100 | `next_cursor` |
 

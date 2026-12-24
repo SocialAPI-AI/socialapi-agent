@@ -62,6 +62,7 @@ socialapi reply-to-comment <post_id> --account-id <account_id> --comment-id <com
 socialapi list-conversations --limit 100
 socialapi list-messages <conversation_id>
 socialapi send-message <conversation_id> --account-id <account_id> --text "Your order ships today."
+socialapi send-message <conversation_id> --account-id <account_id> --attachments '[{"source_type":"url","source":"https://example.com/photo.jpg"}]'
 
 # Reviews
 socialapi list-review-accounts
@@ -190,4 +191,5 @@ Field names match the tool's, in kebab case, except where a value moves to a pos
 Differences from the tools:
 - `reply-to-review` also needs `--account-id`, like `reply_to_review`.
 - `delete-comment`, `hide-comment` and the other comment actions need `--account-id`.
+- Each action of an X tool is a command of its own: `search` of `list_x_posts` is `socialapi search-twitter-posts <account_id>`. Find them with `socialapi commands twitter`.
 - The confirm-first rules apply to the matching commands exactly as to the tools.
