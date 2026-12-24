@@ -99,6 +99,24 @@ test('Antigravity mcp_config.json must point at the SocialAPI server', () => {
   assertFails(makeRepo({ 'mcp_config.json': '{"mcpServers":{"socialapi":{"url":"https://example.com/mcp"}}}' }), /mcp_config\.json.*url/);
 });
 
+test('server.json, the MCP Registry entry, is checked', () => {
+  const server = JSON.parse(readFileSync(join(ROOT, 'server.json'), 'utf8'));
+  const withServer = (change) => makeRepo({ 'server.json': JSON.stringify({ ...server, ...change }) });
+  const remote = { type: 'streamable-http', url: 'https://api.social-api.ai/mcp' };
+  assertFails(makeRepo({ 'server.json': null }), /server\.json: missing/);
+  assertFails(withServer({ name: 'io.github.someone/socialapi' }), /server\.json: name must be ai\.social-api\/socialapi/);
+  assertFails(withServer({ remotes: undefined }), /server\.json: remotes/);
+  assertFails(withServer({ remotes: [{ ...remote, url: 'https://example.com/mcp' }] }), /server\.json: remotes/);
+  assertFails(withServer({ remotes: [{ ...remote, type: 'sse' }] }), /server\.json: remotes/);
+  assertFails(withServer({ remotes: [remote, { ...remote, url: 'https://example.com/mcp' }] }), /server\.json: remotes/);
+  assertFails(withServer({ packages: [] }), /server\.json: packages/);
+  assertFails(withServer({ description: 'x'.repeat(101) }), /server\.json: description/);
+  assertFails(withServer({ description: undefined }), /server\.json: description/);
+  assert.deepEqual(check(withServer({ description: 'x'.repeat(100) })), []);
+  for (const version of ['2.0', 'v2.0.0', '^2.0.0', '2.0.x', undefined]) assertFails(withServer({ version }), /server\.json: version/);
+  assert.deepEqual(check(withServer({ version: '2.10.3' })), []);
+});
+
 test('package.json is the DeepSeek Harness package (C8)', () => {
   const p = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(p.name, 'socialapi-agent');
