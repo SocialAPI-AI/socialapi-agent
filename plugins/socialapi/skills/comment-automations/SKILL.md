@@ -120,7 +120,10 @@ When the user asks how an Automation is doing:
 
 When `sending.status` is not `normal`, tell the user why, and until when if `sending.until` is set. On a Facebook account with several Pages, it is the state of the worst Page.
 
-- `held`: nothing goes out from the account now. Reason `platform_block`: Instagram or Facebook blocked the account's sending for a while. Reason `platform_limit`: the account reached the platform's own rate limit, or its messaging is restricted. It ends at `until`.
+- `held`: what stops depends on the reason, so read it before you say that nothing goes out.
+  - `platform_block`: Instagram or Facebook blocked the account's sending for a while. Nothing goes out.
+  - `platform_limit`: the account reached the platform's own rate limit. Nothing goes out.
+  - `messaging_restricted`: the platform restricted the account's messaging. Private replies and DMs stop, public replies go on. It can last weeks, and a private reply or DM that waits about a day is skipped (`expired`).
 - `slowed`: replies go out at a slower pace. Reason `recent_block`: the platform blocked the account in the last 7 days, so it sends at most 50 automated public replies an hour until `until`. Reason `volume`: the hourly or daily limit on public replies is reached, or actions are waiting for room. It has no end time.
 
 On `platform_block`, advise the user not to switch to another tool and not to send more by hand meanwhile: the block is on the account itself, so another tool does not get around it, and another block within 7 days stops sending for longer. Sending starts again by itself at `until`.
