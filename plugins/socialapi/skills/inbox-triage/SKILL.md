@@ -38,8 +38,8 @@ When the file is missing, say once, for all brands together, that there is no br
 
 Collect every item from the start time on. Skip platforms that have no comments, DMs, mentions or reviews (the platform reference lists them) without reporting them as errors.
 
-- **Comments:** `list_inbox_posts` with `min_comments: 1`, then `list_post_comments` per post. Keep comments newer than the start time with `is_owner: false`. Its `since` filters on the post's publish date, not the comment's, so also check older posts that had recent comments when the window is short. Use `get_comment_replies` for threads where someone answered under a comment.
-- **DMs:** `list_conversations`, then `list_messages` for each conversation active since the start time. A conversation needs a reply when its newest message is `incoming`. Note the time of the person's last message: it decides the messaging window (step 6).
+- **Comments:** `list_inbox_posts` with `min_comments: 1`, then `list_post_comments` per post. Keep comments newer than the start time with `is_owner: false`. Its `since` filters on the post's publish date, not the comment's, so also check older posts that had recent comments when the window is short. Use `get_comment_replies` for threads where someone answered under a comment. X refuses a public reply to a comment that answers someone else and neither mentions nor quotes the account: list it without a public draft.
+- **DMs:** `list_conversations`, then `list_messages` for each conversation active since the start time. A conversation needs a reply when its newest message is `incoming`. Note the time of the person's last message: it decides the messaging window (step 6). A conversation with `encrypted: true` is a chat X encrypts: its new messages do not arrive here. Put it in the report as "answer in X", with no draft.
 - **Mentions:** `get_mentions` with `since` on each Instagram, Facebook, X and Bluesky account (most Threads accounts do not have mentions yet).
 - **Reviews:** `list_review_accounts`, then `get_reviews` with `order: newest` for each account whose status is ok, until the reviews are older than the start time. A review whose reply is null is unanswered. For deeper review work, the review-replies skill takes over.
 
@@ -86,7 +86,7 @@ Drafting rules:
 - Complaints: acknowledge, apologise for the experience without admitting legal fault, and move the details to a private channel. Never post order numbers, addresses, emails, phone numbers or other personal data in a public reply.
 - Never promise a refund, discount, date, price or fact the user has not given. Leave a `[placeholder]` and point it out.
 - Leads in public: a short public reply, plus a private reply or DM with the details when the platform allows it.
-- Keep within the platform's limit, counted in bytes (accents and emoji take more than one): 2200 for comment, mention and review replies, 1000 for DMs and private replies. Threads and Bluesky mention replies are shorter: check `get_constraints`.
+- Keep within the platform's limit, counted in bytes (accents and emoji take more than one): 2200 for comment, mention and review replies, 1000 for DMs and private replies. Threads and Bluesky mention replies, and every public reply on X, are shorter: check `get_constraints`.
 
 Then ask for approval in one line, for example: "Reply with the numbers to send (`1,3,4` or `all`), `edit 2: new text`, or `skip 5`."
 
@@ -95,10 +95,10 @@ Then ask for approval in one line, for example: "Reply with the numbers to send 
 Before sending, check the rules for each approved item. Drop any item that breaks one and say why:
 
 - **DM window:** Instagram and Facebook accept a DM only within 24 hours of the person's last message, WhatsApp a free-form message only within its 24-hour window, and Zalo within 7 days. On an Instagram account connected with Instagram Login, `message_tag: HUMAN_AGENT` extends the window to 7 days, but only for a reply a member of the team typed themselves and only when SocialAPI enabled it for the account: use it only when the user wrote or rewrote that reply, never for an unedited draft. Facebook Pages and Instagram accounts connected through Facebook Login take no tag. After the window closes, offer a public reply instead, if the item has one.
-- **Private reply:** Instagram and Facebook only, one per comment, within 7 days of the comment. It does not open the DM window: the person must answer before a DM can follow.
-- **Credits:** public comment replies, review replies, mention replies and DMs cost 1 interaction credit each; private replies and hiding are free. When more than 10 replies are approved, call `get_usage` first and stop if the remaining interactions cannot cover them.
+- **Private reply:** on Instagram and Facebook, one per comment, within 7 days of the comment. It does not open the DM window: the person must answer before a DM can follow. On X, text only, and only to people who accept messages from the account.
+- **Credits:** public comment replies, review replies, mention replies and DMs cost 1 interaction credit each; private replies and hiding are free. On X, X also bills reads, replies and messages to the user's own X developer app. When more than 10 replies are approved, call `get_usage` first and stop if the remaining interactions cannot cover them.
 
-Send each approved reply with its own call: `reply_to_comment` (with `comment_id` to answer in the thread), `private_reply_to_comment`, `send_dm`, `reply_to_mention` (not on X) or `reply_to_review`. Never send a text the user has not seen in its final form; if they edit a draft, the edited text is what goes out.
+Send each approved reply with its own call: `reply_to_comment` (with `comment_id` to answer in the thread), `private_reply_to_comment`, `send_dm`, `reply_to_mention` or `reply_to_review`. On Facebook and X, `attachment` adds one image to a comment reply. Never send a text the user has not seen in its final form; if they edit a draft, the edited text is what goes out.
 
 ## 7. Report what happened
 

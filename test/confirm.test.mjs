@@ -60,6 +60,25 @@ test('delete_queue and update_account_permissions ask', () => {
   assertAsk(run('mcp__socialapi__social_api_update_account_permissions', { account_id: 'acc_3' }), 'acc_3', 'deletes');
 });
 
+test('repost_x_post asks and names the post', () => {
+  assertAsk(run('mcp__socialapi__social_api_repost_x_post', { account_id: 'acc_1', action: 'repost', post_id: '1900' }), 'Repost', 'acc_1', '1900');
+});
+
+test('write_x_article asks to publish, and for a missing or unknown action', () => {
+  assertAsk(run('mcp__socialapi__social_api_write_x_article', { account_id: 'acc_1', action: 'publish', article_id: 'art_8' }), 'Publish', 'art_8');
+  assertAsk(run('mcp__socialapi__social_api_write_x_article', { account_id: 'acc_1' }));
+  assertAsk(run('mcp__socialapi__social_api_write_x_article', { account_id: 'acc_1', action: 'other' }));
+});
+
+test('write_x_article create passes untouched, since it only makes a draft', () => {
+  assert.equal(run('mcp__socialapi__social_api_write_x_article', { account_id: 'acc_1', action: 'create', article: { title: 'Draft' } }), null);
+});
+
+test('manage_x_list asks for every action and says delete cannot be undone', () => {
+  assertAsk(run('mcp__socialapi__social_api_manage_x_list', { account_id: 'acc_1', action: 'delete', list_id: 'l_4' }), 'List', 'cannot be undone', 'action delete', 'l_4');
+  assertAsk(run('mcp__socialapi__social_api_manage_x_list', { account_id: 'acc_1', action: 'add_member', list_id: 'l_4', user_id: 'u_6' }), 'l_4', 'u_6');
+});
+
 test('reads and checks pass untouched', () => {
   assert.equal(run('mcp__socialapi__social_api_list_accounts'), null);
   assert.equal(run('mcp__socialapi__social_api_validate_post', { text: 'x', publish_now: true }), null);

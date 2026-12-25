@@ -134,10 +134,13 @@ Match on `event`. `data` is an object, except an array on a `mention.received` s
 | Comments | `comment.received` |
 | Direct messages | `dm.received`, `dm.sent`, `dm.referral`, `dm.postback`, `dm.deleted`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed` |
 | Mentions | `mention.received` |
+| Reposts | `repost.received` (X only, ids only) |
 | Reviews | `review.received`, `review.updated` |
 | Accounts | `account.connected`, `account.disconnected`, `account.updated`, `page.removed` |
 
-Platform coverage differs per event: Instagram, Facebook, Threads, WhatsApp, Telegram, Zalo and Google Business Profile push inbox activity as it happens. X, YouTube, Bluesky, Pinterest and LinkedIn push nothing, so their comments, DMs and reviews must be read with the inbox endpoints. TikTok sends `comment.received` but no DM or review events. Check "Emitted for" under each event in the docs' Webhook events guide before you rely on one.
+Platform coverage differs per event: Instagram, Facebook, Threads, WhatsApp, Telegram, Zalo and Google Business Profile push inbox activity as it happens. YouTube, Bluesky, Pinterest and LinkedIn push nothing, so their comments, DMs and reviews must be read with the inbox endpoints. The same goes for X until you turn on real-time events for the account. TikTok sends `comment.received` but no DM or review events. Check "Emitted for" under each event in the docs' Webhook events guide before you rely on one.
+
+Real-time events on X: `PATCH /v1/accounts/{account_id}` with `realtime_events_enabled: true`. Replies then arrive as `comment.received`, mentions and quotes as `mention.received`, reposts as `repost.received`, and direct messages as `dm.received` and `dm.sent`. The Bearer Token of the customer's X app must be saved in the X credentials in the dashboard first, otherwise the call returns `400 byok.bearer_token_missing`. X bills that app $0.005 per reply, mention, quote or repost and $0.010 per direct message received.
 
 ## Route by brand
 

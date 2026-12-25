@@ -19,9 +19,12 @@ export const CONFIRM_FIRST = {
   retry_post: 'Retry publishing a failed post',
   create_automation: 'Create an automation that replies to people',
   update_automation: 'Change an automation that replies to people',
+  repost_x_post: 'Repost a post on X, or undo a repost',
+  write_x_article: 'Publish an Article on X',
   // Irreversible.
   delete_comment: `Delete a comment. ${IRREVERSIBLE}`,
   moderate_comment: 'Moderate a comment (hide, unhide or delete; delete cannot be undone)',
+  manage_x_list: 'Change an X List (create, update, delete, or add and remove members; delete cannot be undone)',
   delete_post: `Delete a post. ${IRREVERSIBLE}`,
   unpublish_post: `Unpublish a post from the platform. ${IRREVERSIBLE}`,
   delete_media: `Delete a media file. ${IRREVERSIBLE}`,
@@ -39,7 +42,7 @@ export const CONFIRM_FIRST = {
 const TARGET_FIELDS = [
   'account_id', 'post_id', 'comment_id', 'interaction_id', 'thread_id', 'conversation_id',
   'review_id', 'mention_id', 'automation_id', 'media_id', 'brand_id', 'webhook_id', 'key_id',
-  'invite_id', 'action', 'queue_id', 'scheduled_at',
+  'invite_id', 'list_id', 'user_id', 'article_id', 'action', 'queue_id', 'scheduled_at',
 ];
 
 // Every SocialAPI tool is registered as social_api_<name>; hosts add their own prefix.
@@ -57,6 +60,7 @@ export function decide(toolName, input = {}) {
   const name = shortName(toolName);
   if (!name || !(name in CONFIRM_FIRST)) return null;
   if (name === 'create_post' && !isPublishing(input)) return null; // a draft reaches nobody
+  if (name === 'write_x_article' && input.action === 'create') return null; // create only makes a draft
 
   let action = CONFIRM_FIRST[name];
   if (name === 'create_post') action = input.publish_now === true ? 'Publish a post now' : 'Schedule a post';

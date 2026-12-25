@@ -25,6 +25,7 @@ curl -X POST https://api.social-api.ai/v1/accounts/connect \
 | `redirect_uri` | `http` or `https`, no user info, no `#fragment`. Once you register redirect URIs in the dashboard, only those are accepted (`validation.redirect_uri_not_whitelisted`) |
 | `state` | Your value, up to 512 characters, returned unchanged. Tie it to the user's session and check it on return |
 | `permissions` | Optional subset of `posts.read`, `posts.write`, `comments.read`, `comments.write`, `messages.read`, `messages.write`, `reviews.read`, `reviews.write`, `analytics.read` |
+| `extra_permissions` | X only, optional: `bookmarks`, `lists`, `mutes`, `followers`, `likes`, `spaces`. Requested only when named; a reconnect keeps those the account holds |
 | `metadata` | Platform options: `bot_token` (Telegram), `identifier` and `app_password` (Bluesky), App Store Connect key fields, `connection_type` (TikTok, LinkedIn, Instagram through Facebook Login) |
 
 Responses:
@@ -131,9 +132,19 @@ curl -X POST https://api.social-api.ai/v1/posts \
 - Validate first with `POST /v1/posts/validate` (same body fields, no credit). `GET /v1/posts/validate` returns each platform's text and media rules.
 - The response is `201` (`draft`, `scheduled`, `publishing`), or `207` (`partial`) / `422` (`failed`) when delivery finished before the response, with the post object as body. Always read `status` and each target's `status`, whatever the HTTP code.
 - The final result arrives as `post.published`, `post.partial` or `post.failed`, or via `GET /v1/posts/{post_id}`. Statuses: `draft`, `scheduled`, `publishing`, `published`, `partial`, `failed`, `cancelled`.
-- `POST /v1/posts/{post_id}/retry` resends the failed targets of a `failed` or `partial` post. `POST /v1/posts/{post_id}/publish` publishes a draft or scheduled post now. `PATCH /v1/posts/{post_id}` edits a `draft`, `scheduled` or `failed` post.
+- `POST /v1/posts/{post_id}/retry` resends the failed targets of a `failed` or `partial` post. `POST /v1/posts/{post_id}/publish` publishes a draft or scheduled post now. `PATCH /v1/posts/{post_id}` edits a `draft`, `scheduled` or `failed` post, and the text of a published one on Google Business Profile, Facebook Page posts and X. An X edit returns a new `platform_post_id`, needs a paid X subscription and works for 30 minutes after publishing, 5 times at most.
 - `POST /v1/posts/{post_id}/unpublish` removes the published copies and keeps the post; `DELETE /v1/posts/{post_id}` deletes it. Both reach the public: confirm with your user.
 
 Credits: publishing or scheduling a post spends one post credit; replies, DMs, review and mention replies spend one interaction credit. Drafts, validation, reads, uploads and webhooks are free. The free plan has 10 posts and 50 interactions a month; `GET /v1/usage` shows what is left.
 
 Platform rules (text length, media count and type, required fields such as YouTube `title` and Pinterest `board_id`) differ per platform: read them from `GET /v1/posts/validate` or the docs' platform pages rather than hard-coding them.
+
+## X
+
+Each customer connects through their own X developer app, saved in the SocialAPI dashboard, and X bills that app for reads and writes.
+
+- **Posts:** up to 20 photos, one GIF or one video, in the post and in each entry of `segments` (a thread). Polls, alt texts and tags go in `platform_data.twitter`.
+- **Comment replies:** one image in `attachment`. When `capabilities.can_reply` is false on a comment, X refuses the reply.
+- **DMs:** `text`, or one image, GIF or video in `attachments`. X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI, and sending to one returns `403 platform.twitter.chat_encrypted`. The conversation then has `encrypted: true`: tell the user to read and answer it in X. Other X DMs keep working.
+- **X only:** search, reposts, bookmarks, Lists, mutes, followers, liked posts, trends, Communities, Spaces and Articles are under `/v1/platforms/twitter/accounts/{account_id}/`. Some need an extra permission: `403 account.extra_permission_missing` names it in `meta.extra_permission`.
+- **Real-time events:** off by default, see [webhooks.md](webhooks.md).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes tools.json: every MCP tool the API registers with addTool in api/mcp/tools_*.go on origin/main,
+// Writes tools.json: every MCP tool the API registers with addTool or platformTool in api/mcp/tools_*.go on origin/main,
 // plus the API's field names that start with a tool verb, which the tool-name check must not mistake
 // for tools: json struct tags (publish_now) and whole double-quoted literals such as the platform_data
 // map keys (reply_control, publish_at).
@@ -11,11 +11,11 @@ import { pathToFileURL } from 'node:url';
 // The verbs C7 treats as the start of a tool name.
 export const VERB = '(list|get|create|update|delete|reply|send|publish|unpublish|retry|validate|verify|connect|disconnect|moderate|hide|like|private_reply|revoke|search)_';
 
-// Each registration is addTool(server, &mcp.Tool{ Name: "social_api_..." ... }).
+// Each registration is addTool(server, &mcp.Tool{ Name: "social_api_...", ... }) or platformTool(server, "social_api_...", ...).
 export function toolNames(goSource) {
-  const names = [...goSource.matchAll(/\baddTool\(\s*\w+,\s*&mcp\.Tool\{\s*Name:\s*"([^"]+)"/g)].map((m) => m[1]);
-  const calls = (goSource.match(/\baddTool\(\s*\w+,/g) || []).length;
-  if (names.length !== calls) throw new Error(`found ${names.length} tool names for ${calls} addTool calls; update the pattern in this script`);
+  const names = [...goSource.matchAll(/\b(?:addTool\(\s*\w+,\s*&mcp\.Tool\{\s*Name:|platformTool\(\s*\w+,)\s*"([^"]+)"\s*,/g)].map((m) => m[1]);
+  const calls = (goSource.match(/\b(?:addTool|platformTool)\(\s*\w+,/g) || []).length;
+  if (names.length !== calls) throw new Error(`found ${names.length} tool names for ${calls} addTool and platformTool calls; update the pattern in this script`);
   return names;
 }
 
