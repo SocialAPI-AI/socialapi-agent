@@ -42,7 +42,7 @@ Find out, asking only for what is missing:
 ## 2. Account, posts and voice
 
 - `list_accounts` for the account `id`. Check its platform is Instagram or Facebook.
-- `list_automations` with `account_id` to see what already exists. Two Automations on the same keywords answer the same comment twice, and the second private reply then fails: point out any overlap.
+- `list_automations` with `account_id` to see what already exists. When two Automations match the same comment, only one public reply goes out (the other is skipped) and the second private reply fails: point out any overlap.
 - To limit it to some posts, `list_inbox_posts` for that account and use each chosen post's `id` in `post_ids` (up to 100). Leave `post_ids` out to cover every post, including future ones.
 - Read `.socialapi/brand-voice/<brand-slug>.md` in the user's working folder for the account's brand (the file whose `brand_id` matches; the slug is the brand name in lowercase with hyphens) and write every text in that voice. When it is missing, say once that there is no brand voice profile yet and that the brand-voice skill can build one. On a host without files, use the profile the user saved in their project instructions, if any.
 
@@ -75,7 +75,8 @@ Find out, asking only for what is missing:
 Texts:
 
 - Write each variant following the brand voice and "Sound like a person" in the socialapi skill's writing guide. One text answers everyone, so name what the person asked for (the guide, the link), not a detail they may not have written.
-- Give 3 to 5 variants (up to 10) so replies do not all look the same; one is picked at random each time.
+- Ask for at least 5 different variants (up to 10). Public replies need them most: one text goes out only so often in a short time from an account, across all its Automations. On a busy post, public replies are spread out, and they are skipped once the texts are used up.
+- A public reply uses the least recently used text. A private reply or a DM uses one at random.
 - Up to 1000 characters each, or 640 when the step has buttons.
 - Never promise anything the user did not give. Put a `[placeholder]` and point it out.
 
@@ -92,20 +93,44 @@ Call `create_automation` only after an explicit yes. A new Automation starts act
 
 ## 5. Test
 
-Ask the user to trigger it from another account: comment the keyword on a covered post, or send the keyword by DM. Their own account never triggers it. Then `list_automation_firings` with the `automation_id` and show each action's outcome.
+Ask the user to trigger it from another account: comment the keyword on a covered post, or send the keyword by DM. Their own account never triggers it. Then `list_automation_firings` with the `automation_id` and show each action's outcome. `waiting` is not a failure: check again later.
 
 ## 6. Monitor
 
 When the user asks how an Automation is doing:
 
-- `list_automations` (or `get_automation`) for each one's status and its fired, sent and failed counts.
-- `list_automation_firings` for the runs of the last 30 days, newest first. Each run lists every action with `sent` or `failed`; a failure carries the error code the same API call would return. Explain each code with the socialapi skill's tools reference. Common ones: a private reply refused because the comment is older than 7 days or already had a private reply (often from an overlapping Automation), and a DM refused because the 24-hour messaging window closed.
+- `list_automations` (or `get_automation`) for each one's status, its fired, sent, failed and skipped counts (`skipped_count`), how many actions are waiting right now (`waiting_count`), and `sending`, the state of the account it sends from. When these newer fields are missing, read them as 0 and `normal`.
+- `list_automation_firings` for the runs of the last 30 days, newest first. Each run lists every action with one of four statuses:
+  - `sent`: it went out.
+  - `waiting`: it goes out by itself when the account has room again. Nobody needs to resend it. The entry then changes to `sent`, `failed` or `skipped`.
+  - `skipped`: it will not be sent. This is a protection for the account, not an error, and `skip_reason` says why (table below).
+  - `failed`: it was refused, and it is not retried. `error_code` is the code the same API call would return.
+- Explain each error code with the socialapi skill's tools reference. Common ones: a private reply refused because the comment is older than 7 days or already had a private reply (often from an overlapping Automation), and a DM refused because the 24-hour messaging window closed.
 - A run with no actions means the event matched no step's filters.
 - **Nothing fired at all:** check, in order, that the Automation is active, the account has permission to read comments (comment trigger) or messages (dm trigger), the comment is on a covered post, the text matches the start step's keywords, the person was not already reached with `once_per_person`, a DM Automation has not already answered that person 5 times this hour, the comment did not come from the account itself (on Facebook, the Page), and the account does not need reconnecting.
 
-Summarise per Automation: runs, actions sent, actions failed, the main failure reason, and what to change. Failed actions are not retried.
+| `skip_reason` | Tell the user |
+|---|---|
+| `rate_limit` | Many comments arrived in a short time. A public reply goes out within 15 minutes of the comment or not at all, and there was no room for this one. |
+| `repeated_text` | Every text had already gone out too often in a short time. Add more texts. |
+| `already_replied` | Another Automation already replied publicly to this comment. |
+| `account_held` | Sending from the account was on hold when the comment came in. |
+| `expired` | It waited as long as it could: up to 24 hours for a private reply, up to 23 for a DM. |
+| `automation_changed` | The Automation was paused, or its step or action removed, while it waited. |
+
+When `sending.status` is not `normal`, tell the user why, and until when if `sending.until` is set. On a Facebook account with several Pages, it is the state of the worst Page.
+
+- `held`: what stops depends on the reason, so read it before you say that nothing goes out.
+  - `platform_block`: Instagram or Facebook blocked the account's sending for a while. Nothing goes out.
+  - `platform_limit`: the account reached the platform's own rate limit. Nothing goes out.
+  - `messaging_restricted`: the platform restricted the account's messaging. Private replies and DMs stop, public replies go on. It can last weeks. `until` is the end date the platform named. When it named none, `until` is when sending is tried next, and it can move later.
+- `slowed`: replies still go out, at a slower pace. Reason `recent_block`: this follows a block by the platform, and `until` is when the normal pace returns. Reason `volume`: many public replies went out in a short time, or actions are waiting for room. It has no `until`.
+
+On `platform_block`, advise the user not to switch to another tool and not to send more by hand meanwhile: the block is on the account itself, so another tool does not get around it. Sending starts again by itself at `until`.
+
+Summarise per Automation: runs, actions sent, waiting, skipped and failed, the main skip and failure reasons, and what to change. Failed and skipped actions are not retried; waiting ones go out by themselves.
 
 ## 7. Change, pause or delete
 
-- `update_automation` with only the fields to change. `status: paused` stops it, `active` resumes it. `steps` replaces the whole list, so send every step. In `post_ids`, an empty list means every post.
-- `delete_automation` removes the Automation and its run history for good, and buttons it already sent stop working. Offer pausing first.
+- `update_automation` with only the fields to change. `status: paused` stops it, `active` resumes it. Pausing it, or removing a step or action, skips what is still waiting: say so before the user confirms. `steps` replaces the whole list, so send every step. In `post_ids`, an empty list means every post.
+- `delete_automation` removes the Automation, its run history and anything still waiting for good, and buttons it already sent stop working. Offer pausing first.
