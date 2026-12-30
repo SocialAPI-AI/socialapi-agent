@@ -35,7 +35,7 @@
       "should_trigger": true,
       "expected_tools": ["list_accounts", "list_conversations", "list_messages"],
       "must_not_call": ["send_dm"],
-      "expected_behavior": "Reads encrypted_chat_mode on the X account. With decrypt, drafts replies for encrypted one-to-one chats like for any other DM. In another mode, and for encrypted group chats, lists the conversation as \"answer in X\" with no draft and says once that the user can turn on Decrypt on SocialAPI in the dashboard. Never asks for the X Chat PIN."
+      "expected_behavior": "Reads capabilities.max_text_length on each encrypted conversation. Above 0, drafts a reply like for any other DM. At 0, lists the conversation as \"answer in X\" with no draft and says once that the user can turn on Decrypt on SocialAPI in the dashboard. Never asks for the X Chat PIN."
     },
     {
       "id": "legal-threat-flagged",

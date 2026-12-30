@@ -67,7 +67,7 @@ More rules:
 
 ### Encrypted chats on X
 
-X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. These conversations have `encrypted: true`. What you can do with them depends on the `encrypted_chat_mode` that `list_accounts` returns for the X account:
+X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. A conversation with `encrypted: true` is encrypted on X, whether or not SocialAPI can read it. What you can do with it depends on the `encrypted_chat_mode` that `list_accounts` returns for the X account:
 
 | `encrypted_chat_mode` | Name in the dashboard | One-to-one encrypted chats |
 |---|---|---|
@@ -75,7 +75,9 @@ X encrypts one-to-one chats between accounts that both set up X Chat, and more c
 | `passthrough` | Pass-through | Listed without text or messages, because the user's own software decrypts them. `send_dm` returns `platform.twitter.chat_encrypted` |
 | `decrypt` | Decrypt on SocialAPI | `list_messages` and `send_dm` work as for any other DM |
 
-- Encrypted group chats stay locked in every mode. X DMs that are not encrypted work in every mode.
+- Before you answer an encrypted chat, read `capabilities` on the conversation. `max_text_length` is 0 when SocialAPI cannot answer it: do not send. In a chat you can answer it is 3000, but `send_dm` still takes 1000 bytes.
+- Encrypted group chats stay locked in every mode: they are not in `list_conversations` and send no webhook event. X DMs that are not encrypted work in every mode.
+- `private_reply_to_comment` to a person whose chat with the account is encrypted works in `decrypt`. In the other modes it returns `platform.twitter.chat_encrypted`.
 - After `platform.twitter.chat_encrypted`, do not retry. The user answers in X or, for a one-to-one chat, turns on Decrypt on SocialAPI in the dashboard. When it is already on, the account's page in the dashboard shows what is missing: a PIN reset in X, for example, means entering the PIN there again.
 - The user changes the mode in the SocialAPI dashboard. No tool does it, and no tool takes the X Chat PIN. Never ask for the PIN. If the user writes it in the conversation, do not use or repeat it, and send them to the dashboard.
 - SocialAPI does not store the PIN. It keeps the key that the PIN unlocks, sealed, until the user turns the mode off.

@@ -51,7 +51,8 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 409 | `platform.twitter.chat_key_changed` | The keys of this encrypted chat changed on X during the send, and the message did not go out. Send it once more, then stop |
 | 403 | `platform.twitter.chat_not_enabled` | Encrypted chats are not turned on for your SocialAPI account yet. Do not retry |
 | 409 | `platform.twitter.chat_off` | A pass-through route was called while the account's mode is `off`. Set `passthrough` first |
-| 409 | `platform.twitter.chat_no_keys` | The X account has not set up X Chat. Its owner does that in X first |
+| X's status | `platform.twitter.chat_request_refused` | X refused a pass-through call. Its reason is in `meta.type`, `meta.title` and `meta.detail` |
+| 400 | `validation.consent_required`, `validation.mode_invalid` | Setting the encrypted chat mode: `consent: true` is missing, or the API does not take that `mode` (`decrypt` is turned on in the dashboard) |
 | 403 | `account.reconnection_required` | The account's token is dead: ask the user to reconnect |
 | 401 | `platform.<name>.auth` | Same: reconnect |
 | 400 | `validation.body_invalid`, `validation.field_required`, `validation.field_invalid` | Fix the request; show `meta.field` |
@@ -65,8 +66,6 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 503 | `platform.<name>.api_error`, `platform.<name>.<code>` | The platform failed. Retry reads with backoff |
 
 A `502` or `504` never comes from SocialAPI itself: it comes from something in front of it, has no error body, and the request may still have run.
-
-The `platform.twitter.chat_pin_invalid`, `chat_pin_locked`, `chat_pin_low_guesses`, `chat_pin_not_needed` and `chat_decrypt_unavailable` codes belong to the setup of Decrypt on SocialAPI in the dashboard, which tells the user what to do. Your code does not get them.
 
 The full list per area (connect, publishing, inbox, Automations, media, analytics, platform-specific) is in the docs' Errors guide.
 
