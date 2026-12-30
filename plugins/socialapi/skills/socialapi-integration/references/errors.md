@@ -51,7 +51,7 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 409 | `platform.twitter.chat_key_changed` | The keys of this encrypted chat changed on X during the send, and the message did not go out. Send it once more, then stop |
 | 403 | `platform.twitter.chat_not_enabled` | Encrypted chats are not turned on for your SocialAPI account yet. Do not retry |
 | 409 | `platform.twitter.chat_off` | A pass-through route was called while the account's mode is `off`. Set `passthrough` first |
-| X's status | `platform.twitter.chat_request_refused` | X refused a pass-through call. Its reason is in `meta.type`, `meta.title` and `meta.detail` |
+| X's 4xx status | `platform.twitter.chat_request_refused` | X refused a pass-through call for a reason other than a 401, a missing scope or a 429: its problem is in `meta.type`, `meta.title` and `meta.detail`. Those three and a 5xx return `platform.twitter.auth`, `platform.twitter.insufficient_scope` (403, reconnect), `platform.twitter.rate_limit`, and `platform.twitter.unavailable` or `platform.twitter.api_error`, as on every other route |
 | 400 | `validation.consent_required`, `validation.mode_invalid` | Setting the encrypted chat mode: `consent: true` is missing, or the API does not take that `mode` (`decrypt` is turned on in the dashboard) |
 | 403 | `account.reconnection_required` | The account's token is dead: ask the user to reconnect |
 | 401 | `platform.<name>.auth` | Same: reconnect |
