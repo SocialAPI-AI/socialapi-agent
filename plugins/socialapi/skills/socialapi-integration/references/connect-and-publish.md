@@ -145,6 +145,37 @@ Each customer connects through their own X developer app, saved in the SocialAPI
 
 - **Posts:** up to 20 photos, one GIF or one video, in the post and in each entry of `segments` (a thread). Polls, alt texts and tags go in `platform_data.twitter`.
 - **Comment replies:** one image in `attachment`. When `capabilities.can_reply` is false on a comment, X refuses the reply.
-- **DMs:** `text`, or one image, GIF or video in `attachments`. X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI, and sending to one returns `403 platform.twitter.chat_encrypted`. The conversation then has `encrypted: true`: tell the user to read and answer it in X. Other X DMs keep working.
+- **DMs:** `text`, or one image, GIF or video in `attachments`. A conversation with `encrypted: true` is a chat X encrypts: see [Encrypted chats on X](#encrypted-chats-on-x).
 - **X only:** search, reposts, bookmarks, Lists, mutes, followers, liked posts, trends, Communities, Spaces and Articles are under `/v1/platforms/twitter/accounts/{account_id}/`. Some need an extra permission: `403 account.extra_permission_missing` names it in `meta.extra_permission`.
 - **Real-time events:** off by default, see [webhooks.md](webhooks.md).
+
+## Encrypted chats on X
+
+X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. Each X account has a mode, returned as `encrypted_chat_mode` by `GET /v1/accounts`:
+
+| Mode | One-to-one encrypted chats |
+|---|---|
+| `off` (default) | New messages do not arrive. A send returns `403 platform.twitter.chat_encrypted` |
+| `passthrough` | In the conversation list with `encrypted: true`, without text or messages. A send to the inbox endpoint returns the same `403`. Your code decrypts and encrypts, through the routes below |
+| `decrypt` | Read, sent and pushed as `dm.received` and `dm.sent` like other DMs, with `encrypted: true` |
+
+`encrypted: true` says that X encrypts the chat, not that SocialAPI can read it. Before a send, read `capabilities` on the conversation: `max_text_length` is `0` when SocialAPI cannot answer the chat, and `3000` when it can, with one image, GIF or video. Encrypted group chats stay locked in every mode: they are never in `GET /v1/inbox/conversations` and send no webhook event.
+
+`decrypt` is turned on in the SocialAPI dashboard only (Settings > Integrations > Twitter integration, section "Encrypted chats"), where the account's owner types their X Chat PIN: the public API takes no PIN, so build no field or call for one. `PUT /v1/platforms/twitter/accounts/{account_id}/encrypted-chat` (scope `accounts:manage`) sets `{"mode": "passthrough", "consent": true}` or `{"mode": "off"}`. Send `consent: true` only after the account's owner agreed. Going back to `off`, or from `decrypt` to `passthrough`, deletes the stored messages of these chats.
+
+The pass-through routes are under `/v1/platforms/twitter/accounts/{account_id}/chat` and work in `passthrough` and `decrypt`:
+
+| Scope | Routes |
+|---|---|
+| `dms:read` | `GET /public-keys`, `/conversations`, `/conversations/{conversation_id}`, `/conversations/{conversation_id}/events`, `/conversations/{conversation_id}/keys`, `/media/{conversation_id}/{media_hash_key}` |
+| `dms:send` | `POST /conversations/{conversation_id}/messages`, `/conversations/{conversation_id}/keys`, `/media/upload/initialize`, `/media/upload/{session_id}/append`, `/media/upload/{session_id}/finalize` |
+
+- `{conversation_id}` is X's id. A successful response is X's own JSON, unchanged, and pages the way X does. It holds what X returns, group chats included, so check each conversation's `type` before you treat it as one-to-one.
+- A 401, a missing scope, a 429 or a 5xx from X returns the usual code: `platform.twitter.auth`, `platform.twitter.insufficient_scope`, `platform.twitter.rate_limit`, and `platform.twitter.unavailable` or `platform.twitter.api_error`. Any other 4xx from X returns `platform.twitter.chat_request_refused` with X's HTTP status. When X explains the error, its problem is in `error.meta.type`, `error.meta.title` and `error.meta.detail`: the Chat XDK recovery steps need `recipient-key-changed` and `connected-app-keys-required`.
+- These routes cost no interaction credit. The account needs the permission `messages.read` for a `GET` and `messages.write` for a `POST`. Photos and videos also need an account connected with `posts.write`.
+- Encryption needs [X's Chat XDK](https://docs.x.com/xchat/chat-xdk/overview) in your code. X ships it for TypeScript and JavaScript, Python, Go, C#/.NET, Java, Ruby, PHP and Rust.
+- With `realtime_events_enabled` on, `passthrough` sends the webhook events `dm.encrypted.received` and `dm.encrypted.sent`. Their `data` holds `account_id`, `platform`, `conversation_id` (SocialAPI's), `platform_conversation_id` (X's) and `event`, X's payload unchanged.
+- X allows each user 1,000 sends per 15 minutes and 50,000 per 24 hours, and 100 event reads per 15 minutes and 10,000 per 24 hours.
+- X bills the customer's X app for these calls: about $0.01 per chat message received in real time. X has not published its prices for reading and sending.
+
+Setup, payloads and errors: [Encrypted chats on X](https://docs.social-api.ai/platforms/twitter/encrypted-chats) in the docs.

@@ -79,7 +79,7 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 
 | Tool | Notes |
 |---|---|
-| `list_accounts` | Optional `brand_id`. Each account carries `id`, `platform`, `username`, `brand_id`, `status` (`active` or needs reconnecting) and platform metadata such as follower counts. LinkedIn accounts carry `connection_type` `profile` or `organization`, X accounts the `extra_permissions` they hold. |
+| `list_accounts` | Optional `brand_id`. Each account carries `id`, `platform`, `username`, `brand_id`, `status` (`active` or needs reconnecting) and platform metadata such as follower counts. LinkedIn accounts carry `connection_type` `profile` or `organization`, X accounts the `extra_permissions` they hold and their `encrypted_chat_mode` (`off`, `passthrough` or `decrypt`). |
 | `connect_account` | `platform`, optional `brand_id` (a new brand is created when omitted), `metadata` (TikTok `connection_type: "creator"`; LinkedIn `connection_type` `profile` or `organization`; Instagram `connection_type: "facebook_login"`), `permissions`, for WhatsApp `onboarding` (`cloud_api` default, or `business_app`), and for X `extra_permissions` (`bookmarks`, `lists`, `mutes`, `followers`, `likes`, `spaces`: requested only when named, kept on a reconnect). OAuth platforms return an `auth_url` for the user to open, and the account connects once they approve. Telegram, Bluesky and App Store Connect connect immediately and return the `account_id`. A WhatsApp Business account with several numbers cannot finish here. |
 | `list_pending_profiles`, `select_pending_profile` | Finish a `selection_required` connection with its `connection_id`: Google, LinkedIn and WhatsApp take one `platform_account_id`; Facebook (and Instagram through Facebook Login) takes `page_ids`. Expires after 30 minutes, first selection wins. |
 | `update_account_permissions` | `account_id`, and `permissions` (the full new list) or `unrestricted: true`. Values: `posts.read`, `posts.write`, `comments.read`, `comments.write`, `messages.read`, `messages.write`, `reviews.read`, `reviews.write`, `analytics.read`. Removing a permission immediately deletes the comments, messages, analytics and outside posts it covered; adding it back does not restore them. Adding one the platform did not grant needs a reconnect: read `effective_permissions`. X accounts also take two switches, off by default and billed by X: `post_series_enabled` (daily history of the account's posts) and `realtime_events_enabled` (webhook events as they happen; needs the Bearer Token of the X app saved in the X credentials). |
@@ -122,10 +122,10 @@ A failed call returns `{"error": "...", "code": "..."}` with any extra fields at
 
 | Tool | Notes |
 |---|---|
-| `list_conversations` | Filters `account_id`, `brand_id`, `page_id`, `platform`, `status` (`active` default, or `archived`). Rows: `id`, `account_id`, `platform`, `participant_name`, `last_message`, `last_message_at`, `status`, `unread_count`, `encrypted` (true for a chat X encrypts: read and answer it in X). |
+| `list_conversations` | Filters `account_id`, `brand_id`, `page_id`, `platform`, `status` (`active` default, or `archived`). Rows: `id`, `account_id`, `platform`, `participant_name`, `last_message`, `last_message_at`, `status`, `unread_count`, `encrypted` (true for a chat X encrypts, even when SocialAPI can read it), `capabilities` (what the conversation accepts: a `max_text_length` of 0 means that nothing can be sent). |
 | `list_messages` | `thread_id`. Newest first. Rows: `id`, `direction` (`incoming` or `outgoing`), `text`, `sender_name`, `attachment_type`, `attachment_url`, `created_at`, `status`. |
 | `get_conversation`, `update_conversation`, `mark_conversation_read` | `thread_id`. `update_conversation` sets `status` to `active` or `archived`. `mark_conversation_read` resets the unread count in SocialAPI only; the person sees nothing. |
-| `send_dm` | Replies in an existing conversation; it cannot start a new one. `account_id`, `thread_id`, `text` up to 1000 bytes. Instagram and Facebook accept `quick_replies` (up to 13, labels up to 20 characters) or `buttons` (1 to 3, `url` or `postback`, labels up to 20 characters); WhatsApp accepts up to 3 postback buttons or one url button. Taps come back as `dm.postback` webhook events. X takes text, in group chats too; `platform.twitter.chat_encrypted` means X encrypts the chat: it can be answered only in X. `message_tag: HUMAN_AGENT` (Instagram Login, once enabled) extends the 24 hour window to 7 days for a reply a team member wrote. 1 interaction credit. |
+| `send_dm` | Replies in an existing conversation; it cannot start a new one. `account_id`, `thread_id`, `text` up to 1000 bytes. Instagram and Facebook accept `quick_replies` (up to 13, labels up to 20 characters) or `buttons` (1 to 3, `url` or `postback`, labels up to 20 characters); WhatsApp accepts up to 3 postback buttons or one url button. Taps come back as `dm.postback` webhook events. X takes text, in group chats too; `platform.twitter.chat_encrypted` means X encrypts the chat and SocialAPI cannot decrypt it: do not retry, see "Encrypted chats on X" in the platform reference (platforms.md). `message_tag: HUMAN_AGENT` (Instagram Login, once enabled) extends the 24 hour window to 7 days for a reply a team member wrote. 1 interaction credit. |
 | `send_sender_action` | `account_id`, `thread_id`, `action` `typing_on`, `typing_off` or `mark_seen`. Instagram, Facebook and WhatsApp. Visible to the person. Free. |
 
 ## Inbox: reviews, mentions, stories (6)
@@ -261,7 +261,7 @@ The URL must be HTTPS. The HMAC-SHA256 signing secret is returned once at creati
 Every event `create_webhook` accepts:
 - Posts: `post.scheduled`, `post.published`, `post.failed`, `post.partial`, `post.updated`, `post.deleted`, `post.unpublished`, `post.retried`
 - Comments, reviews, mentions: `comment.received`, `review.received`, `review.updated`, `mention.received`, `repost.received` (X only)
-- DMs: `dm.received`, `dm.sent`, `dm.deleted`, `dm.referral`, `dm.postback`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed`
+- DMs: `dm.received`, `dm.sent`, `dm.deleted`, `dm.referral`, `dm.postback`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed`, `dm.encrypted.received` and `dm.encrypted.sent` (X accounts in Pass-through only: X's encrypted data, without readable text)
 - Accounts: `account.connected`, `account.disconnected`, `account.updated`, `page.removed`
 
 On X, replies, mentions, quotes, reposts and DMs reach webhooks as they happen only while `realtime_events_enabled` is on.
@@ -273,3 +273,5 @@ On X, replies, mentions, quotes, reposts and DMs reach webhooks as they happen o
 ## Not covered by any tool
 
 No tool creates, rotates or edits an API key, deletes the SocialAPI account, uploads a file in the request body, creates or deletes Pinterest boards, sends WhatsApp templates, or reads platform insights under `/v1/platforms/`. The socialapi CLI covers the whole REST API, including these: see the CLI guide.
+
+No tool changes the `encrypted_chat_mode` of an X account or takes an X Chat PIN. Leave both to the user, in the SocialAPI dashboard, and do not change the mode with the CLI either.

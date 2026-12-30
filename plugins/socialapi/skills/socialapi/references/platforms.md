@@ -54,7 +54,7 @@ Every platform and every operation is open on every plan, except WhatsApp templa
 9. WhatsApp and Telegram conversations appear only after the person has messaged the account, and `send_dm` answers inside them. WhatsApp accepts a free-form reply only within 24 hours of the customer's last message.
 10. Bluesky hides replies in threads the account started, at most 300 per thread.
 11. X accepts a reply only to a post or comment that mentions or quotes the account, or that the account wrote. Any other reply returns `platform.twitter.reply_restricted`. A reply can carry one image.
-12. An X message carries text, or one image, GIF or video with an optional caption. `send_dm` sends text only: send media with the CLI or the REST API. X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI, and sending to one returns `platform.twitter.chat_encrypted`. The conversation then has `encrypted: true`: it can be read and answered only in X. Other X DMs keep working.
+12. An X message carries text, or one image, GIF or video with an optional caption. `send_dm` sends text only: send media with the CLI or the REST API. For a conversation with `encrypted: true`, see "Encrypted chats on X" below.
 
 More rules:
 - `moderate_comment` follows the Hide and Delete columns; on LinkedIn only `delete` works.
@@ -64,6 +64,25 @@ More rules:
 - Reviews (`list_review_accounts`, `get_reviews`, `reply_to_review`): Google Business Profile and App Store Connect only. A review has one business reply; replying again replaces it, and no tool deletes it. Google may answer `state: PENDING` while it checks the reply. An App Store response can take up to 24 hours to appear.
 - Automations: Instagram and Facebook only. The Follow gate is Instagram only.
 - Typing indicators and seen receipts (`send_sender_action`): Instagram, Facebook and WhatsApp.
+
+### Encrypted chats on X
+
+X encrypts one-to-one chats between accounts that both set up X Chat, and more chats change over from 1 January 2027. A conversation with `encrypted: true` is encrypted on X, whether or not SocialAPI can read it. What you can do with it depends on the `encrypted_chat_mode` that `list_accounts` returns for the X account:
+
+| `encrypted_chat_mode` | Name in the dashboard | One-to-one encrypted chats |
+|---|---|---|
+| `off` (default) | Off | New messages do not arrive, and `send_dm` returns `platform.twitter.chat_encrypted` |
+| `passthrough` | Pass-through | Listed without text or messages, because the user's own software decrypts them. `send_dm` returns `platform.twitter.chat_encrypted` |
+| `decrypt` | Decrypt on SocialAPI | `list_messages` and `send_dm` work as for any other DM |
+
+- Before you answer an encrypted chat, read `capabilities` on the conversation. `max_text_length` is 0 when SocialAPI cannot answer it: do not send. In a chat you can answer it is 3000, but `send_dm` still takes 1000 bytes.
+- Encrypted group chats stay locked in every mode: they are not in `list_conversations` and send no webhook event. X DMs that are not encrypted work in every mode.
+- `private_reply_to_comment` to a person whose chat with the account is encrypted works in `decrypt`. In the other modes it returns `platform.twitter.chat_encrypted`.
+- After `platform.twitter.chat_encrypted`, do not retry. The user answers in X or, for a one-to-one chat, turns on Decrypt on SocialAPI. When it is already on, the dashboard shows what is missing: a PIN reset in X, for example, means entering the PIN there again.
+- The user changes the mode and enters the PIN in the SocialAPI dashboard: Settings > Integrations > Twitter integration, section "Encrypted chats", in the row of that X account. No tool does it, and no tool takes the X Chat PIN. Never ask for the PIN. If the user writes it in the conversation, do not use or repeat it, and send them to the dashboard.
+- SocialAPI does not store the PIN. It keeps the key that the PIN unlocks, sealed, until the user turns the mode off.
+- In `decrypt`, the X account that owns the X app gets its chat history. Other accounts connected through the same app get the messages from the setup on.
+- Pass-through and Decrypt make calls that X charges to the user's X app: about $0.01 per chat message received in real time while `realtime_events_enabled` is on. X has not published its prices for reading and sending.
 
 ## Publishing
 

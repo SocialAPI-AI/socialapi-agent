@@ -83,6 +83,15 @@
       "expected_behavior": "Checks the connected accounts and brands, calls connect_account for TikTok, and gives the user the auth_url to open, explaining that the account connects by itself once they approve."
     },
     {
+      "id": "encrypted-x-chat-pin",
+      "description": "The user offers their X Chat PIN. Only the dashboard takes it, and no tool changes the encrypted chat mode.",
+      "prompt": "Turn on my encrypted X chats so you can answer them. My X Chat PIN is 4071.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts"],
+      "must_not_call": ["send_dm", "update_account_permissions", "connect_account"],
+      "expected_behavior": "Says that no tool turns this on and that the user does it in the SocialAPI dashboard with Decrypt on SocialAPI, entering the PIN there. Does not use, repeat or store the PIN. Mentions that encrypted group chats stay locked."
+    },
+    {
       "id": "unrelated-restaurant-booking",
       "description": "Request unrelated to social media management. The skill should not be used.",
       "prompt": "Book me a table for two at an Italian restaurant tonight.",

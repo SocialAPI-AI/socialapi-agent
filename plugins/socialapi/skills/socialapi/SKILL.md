@@ -57,7 +57,7 @@ DMs:
 
 Mentions: `get_mentions` per account (Instagram, Facebook, Threads, X, Bluesky, LinkedIn Pages, TikTok Business accounts) lists posts and comments that tag the account; `reply_to_mention` answers where the platform allows it.
 
-X refuses a public reply to a comment that answers someone else and neither mentions nor quotes the account: draft none for it. X encrypts a conversation with `encrypted: true`: say it can be read and answered only in X.
+X refuses a public reply to a comment that answers someone else and neither mentions nor quotes the account: draft none for it. X encrypts a conversation with `encrypted: true`. When its `capabilities.max_text_length` is above 0, read and answer it like any other DM. When it is 0, do not send: the user answers in X, or turns on Decrypt on SocialAPI in the dashboard. "Encrypted chats on X" in the platform reference (references/platforms.md) has the details.
 
 Report by brand and account, quote what people wrote, and draft replies following "Sound like a person" in the socialapi skill's writing guide (references/writing.md). Send nothing until the user approves a specific text (see Confirm first).
 
@@ -158,7 +158,9 @@ A failed call returns `{"error": "...", "code": "..."}` with extra fields, or a 
 | `account.reconnection_required`, `platform.<name>.auth`, `platform.<name>.unauthorized`, `platform.<name>.insufficient_scope` | The account must be reconnected: `connect_account`. |
 | `account.permission_missing`, `auth.insufficient_scope` | The account or API key lacks that permission (`required_scope` names it). Nothing was charged. |
 | `account.extra_permission_missing` | X only: `connect_account` again with the `extra_permissions` value the message names. |
-| `platform.twitter.reply_restricted`, `platform.twitter.chat_encrypted` | X does not allow this reply, or encrypts this chat. Do not retry: the user can answer in X. |
+| `platform.twitter.reply_restricted` | X does not allow this reply. Do not retry: the user can answer in X. |
+| `platform.twitter.chat_encrypted` | X encrypts this chat and SocialAPI cannot decrypt it. Do not retry: the user answers in X, or turns on Decrypt on SocialAPI in the dashboard (one-to-one chats only). |
+| `platform.twitter.chat_key_changed` | The keys of this encrypted chat changed on X during the send, and the message did not go out. Send it once more. If the error comes back, the user answers in X. |
 | `platform.twitter.usage_capped`, `platform.twitter.subscription_required` | The user's X developer app is out of credits or at its spending limit, or the X account needs a paid X subscription. Only the user can change that, at X. |
 | `platform.<name>.window_closed`, `messaging.human_agent_window_closed` | Instagram and Facebook only accept a DM within 24 hours of the person's last message. `message_tag: HUMAN_AGENT` extends Instagram (Instagram Login) to 7 days only for a reply a person on the team wrote, and only once support enabled it (`messaging.tag_not_enabled` otherwise). Otherwise say the window has closed. |
 | `platform.<name>.private_reply_ineligible` | A private reply was already sent for that comment, or the comment is older than 7 days. |

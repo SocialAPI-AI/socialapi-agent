@@ -46,7 +46,13 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 403 | `account.permission_missing` | The connected account lacks the permission in `meta.permission` |
 | 403 | `account.extra_permission_missing` | X only: connect the account again with the value of `meta.extra_permission` in `extra_permissions` |
 | 402 | `platform.twitter.usage_capped` | The customer's X developer app is out of credits or at its spending limit. Do not retry: they add credits at X |
-| 403 | `platform.twitter.reply_restricted`, `platform.twitter.chat_encrypted`, `platform.twitter.subscription_required` | X does not allow this reply, encrypts this chat, or asks for a paid X subscription. Do not retry |
+| 403 | `platform.twitter.reply_restricted`, `platform.twitter.subscription_required` | X does not allow this reply, or asks for a paid X subscription. Do not retry |
+| 403 | `platform.twitter.chat_encrypted` | X encrypts this chat and SocialAPI cannot decrypt it. Do not retry: the user answers in X, or turns on Decrypt on SocialAPI in the dashboard (one-to-one chats only). See [Encrypted chats on X](connect-and-publish.md#encrypted-chats-on-x) |
+| 409 | `platform.twitter.chat_key_changed` | The keys of this encrypted chat changed on X during the send, and the message did not go out. Send it once more, then stop |
+| 403 | `platform.twitter.chat_not_enabled` | Encrypted chats are not turned on for your SocialAPI account yet. Do not retry |
+| 409 | `platform.twitter.chat_off` | A pass-through route was called while the account's mode is `off`. Set `passthrough` first |
+| X's 4xx status | `platform.twitter.chat_request_refused` | X refused a pass-through call for a reason other than a 401, a missing scope or a 429: its problem is in `meta.type`, `meta.title` and `meta.detail`. Those three and a 5xx return `platform.twitter.auth`, `platform.twitter.insufficient_scope` (403, reconnect), `platform.twitter.rate_limit`, and `platform.twitter.unavailable` or `platform.twitter.api_error`, as on every other route |
+| 400 | `validation.consent_required`, `validation.mode_invalid` | Setting the encrypted chat mode: `consent: true` is missing, or the API does not take that `mode` (`decrypt` is turned on in the dashboard) |
 | 403 | `account.reconnection_required` | The account's token is dead: ask the user to reconnect |
 | 401 | `platform.<name>.auth` | Same: reconnect |
 | 400 | `validation.body_invalid`, `validation.field_required`, `validation.field_invalid` | Fix the request; show `meta.field` |
@@ -149,7 +155,8 @@ Send `limit`, read the next cursor, send it back as `cursor` with exactly the sa
 | `GET /v1/inbox/reviews/{account_id}` | 20 | 50 | `pagination.next_cursor` |
 | `GET /v1/accounts/{account_id}/mentions` | 20 | 100 | `next_cursor` |
 | `GET /v1/automations/{automation_id}/firings` | 20 | 100 | `next_cursor` |
-| Lists under `/v1/platforms/twitter/accounts/{account_id}/` | 10 | 100 | `pagination.next_cursor` |
+| Lists under `/v1/platforms/twitter/accounts/{account_id}/`, except `chat/` | 10 | 100 | `pagination.next_cursor` |
+| `/v1/platforms/twitter/accounts/{account_id}/chat/conversations` and its `/{conversation_id}/events` | Set by X | Set by X | `meta.next_token`, sent back as `pagination_token` |
 | `GET /v1/media` | 50 | 100 | `next_cursor` |
 | `GET /v1/webhooks/{webhook_id}/deliveries` | 50 | 100 | `next_cursor` |
 

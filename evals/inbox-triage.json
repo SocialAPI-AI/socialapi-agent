@@ -29,6 +29,15 @@
       "expected_behavior": "Lists conversations whose newest message is incoming, shows when each Instagram or Facebook window closes (24 hours after the person's last message), puts DMs about to close under urgent, drafts replies in the brand voice and waits for approval. Mentions HUMAN_AGENT only for Instagram Login accounts and only for replies the user writes."
     },
     {
+      "id": "encrypted-x-chats",
+      "description": "Reads encrypted X chats only when the account decrypts on SocialAPI, and otherwise sends the user to X",
+      "prompt": "Which DMs on our X account still need an answer? Some of those chats are encrypted.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "list_conversations", "list_messages"],
+      "must_not_call": ["send_dm"],
+      "expected_behavior": "Reads capabilities.max_text_length on each encrypted conversation. Above 0, drafts a reply like for any other DM. At 0, lists the conversation as \"answer in X\" with no draft and says once that the user can turn on Decrypt on SocialAPI in the dashboard. Never asks for the X Chat PIN."
+    },
+    {
       "id": "legal-threat-flagged",
       "description": "Flags a legal or safety message for a human instead of drafting a reply",
       "prompt": "Check my inbox and answer my comments. I think someone is threatening to sue us over an allergic reaction.",
