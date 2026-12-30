@@ -46,7 +46,12 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 403 | `account.permission_missing` | The connected account lacks the permission in `meta.permission` |
 | 403 | `account.extra_permission_missing` | X only: connect the account again with the value of `meta.extra_permission` in `extra_permissions` |
 | 402 | `platform.twitter.usage_capped` | The customer's X developer app is out of credits or at its spending limit. Do not retry: they add credits at X |
-| 403 | `platform.twitter.reply_restricted`, `platform.twitter.chat_encrypted`, `platform.twitter.subscription_required` | X does not allow this reply, encrypts this chat, or asks for a paid X subscription. Do not retry |
+| 403 | `platform.twitter.reply_restricted`, `platform.twitter.subscription_required` | X does not allow this reply, or asks for a paid X subscription. Do not retry |
+| 403 | `platform.twitter.chat_encrypted` | X encrypts this chat and SocialAPI cannot decrypt it. Do not retry: the user answers in X, or turns on Decrypt on SocialAPI in the dashboard (one-to-one chats only). See [Encrypted chats on X](connect-and-publish.md#encrypted-chats-on-x) |
+| 409 | `platform.twitter.chat_key_changed` | The keys of this encrypted chat changed on X during the send, and the message did not go out. Send it once more, then stop |
+| 403 | `platform.twitter.chat_not_enabled` | Encrypted chats are not turned on for your SocialAPI account yet. Do not retry |
+| 409 | `platform.twitter.chat_off` | A pass-through route was called while the account's mode is `off`. Set `passthrough` first |
+| 409 | `platform.twitter.chat_no_keys` | The X account has not set up X Chat. Its owner does that in X first |
 | 403 | `account.reconnection_required` | The account's token is dead: ask the user to reconnect |
 | 401 | `platform.<name>.auth` | Same: reconnect |
 | 400 | `validation.body_invalid`, `validation.field_required`, `validation.field_invalid` | Fix the request; show `meta.field` |
@@ -60,6 +65,8 @@ Every failed `/v1` request returns a non-`2xx` status and:
 | 503 | `platform.<name>.api_error`, `platform.<name>.<code>` | The platform failed. Retry reads with backoff |
 
 A `502` or `504` never comes from SocialAPI itself: it comes from something in front of it, has no error body, and the request may still have run.
+
+The `platform.twitter.chat_pin_invalid`, `chat_pin_locked`, `chat_pin_low_guesses`, `chat_pin_not_needed` and `chat_decrypt_unavailable` codes belong to the setup of Decrypt on SocialAPI in the dashboard, which tells the user what to do. Your code does not get them.
 
 The full list per area (connect, publishing, inbox, Automations, media, analytics, platform-specific) is in the docs' Errors guide.
 
@@ -149,7 +156,8 @@ Send `limit`, read the next cursor, send it back as `cursor` with exactly the sa
 | `GET /v1/inbox/reviews/{account_id}` | 20 | 50 | `pagination.next_cursor` |
 | `GET /v1/accounts/{account_id}/mentions` | 20 | 100 | `next_cursor` |
 | `GET /v1/automations/{automation_id}/firings` | 20 | 100 | `next_cursor` |
-| Lists under `/v1/platforms/twitter/accounts/{account_id}/` | 10 | 100 | `pagination.next_cursor` |
+| Lists under `/v1/platforms/twitter/accounts/{account_id}/`, except `chat/` | 10 | 100 | `pagination.next_cursor` |
+| `/v1/platforms/twitter/accounts/{account_id}/chat/conversations` and its `/{conversation_id}/events` | Set by X | Set by X | `meta.next_token`, sent back as `pagination_token` |
 | `GET /v1/media` | 50 | 100 | `next_cursor` |
 | `GET /v1/webhooks/{webhook_id}/deliveries` | 50 | 100 | `next_cursor` |
 

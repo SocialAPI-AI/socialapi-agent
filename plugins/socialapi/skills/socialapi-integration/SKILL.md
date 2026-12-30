@@ -62,7 +62,7 @@ Prefer the SDK the project's language already has. Use plain HTTP only where no 
 4. `selection_required` comes with `connection_id`: read the choices with `GET /v1/accounts/pending/{connection_id}` and finish with `POST /v1/accounts/pending/{connection_id}/select` within 30 minutes.
 5. Watch `status` on `GET /v1/accounts` (`active`, `reconnect_recommended`, `token_expired`) and the `account.disconnected` event, and offer a reconnect: the same connect call with the same `platform` and the account's current `brand_id`.
 
-Once you register redirect URIs in the dashboard, any other `redirect_uri` is refused. Full flow, redirect parameters, invites for agency clients and per-platform notes: [references/connect-and-publish.md](references/connect-and-publish.md).
+Once you register redirect URIs in the dashboard, any other `redirect_uri` is refused. Full flow, redirect parameters, invites for agency clients, per-platform notes and encrypted chats on X: [references/connect-and-publish.md](references/connect-and-publish.md).
 
 ## 4. Publish and upload media
 

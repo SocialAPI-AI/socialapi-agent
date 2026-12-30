@@ -110,7 +110,7 @@ static bool Verify(string secret, byte[] rawBody, string? timestamp, string? rec
 - Return `2xx` within 10 seconds. Store the body first, process afterward (a queue or a jobs table). Any other status, a timeout or a connection error is a failed attempt.
 - A failed delivery is retried until it has used 10 attempts, waiting 10 s, 1 min, 5 min, 15 min, 30 min, 1 h, 2 h, 4 h and 6 h (each up to 10 percent either way): about 14 hours in all. Then its `status` becomes `failed`, and only a manual retry sends it again.
 - On a connection error, a `429` or a `5xx` other than `501`, the same request can be sent once more within the same attempt, so the same delivery can arrive twice seconds apart.
-- Delivery is at least once and not ordered. Deduplicate on `X-SocialAPI-Delivery`, and also on the event's own identity, because a manual retry gets a new delivery id: `data.id` for comment and DM events, `data.id` or each `data[].id` for `mention.received`, `data.post_id` with the event name for post events. Order by the event's own timestamps, not arrival.
+- Delivery is at least once and not ordered. Deduplicate on `X-SocialAPI-Delivery`, and also on the event's own identity, because a manual retry gets a new delivery id: `data.id` for comment and DM events, `data.id` or each `data[].id` for `mention.received`, `data.post_id` with the event name for post events. `dm.encrypted.received` and `dm.encrypted.sent` have no `data.id`: use the message id you get by decrypting the event. Order by the event's own timestamps, not arrival.
 - While an endpoint has `is_active: false`, nothing is sent and nothing is queued. Recover missed activity from `GET /v1/events` or the inbox and post endpoints.
 - While the SocialAPI account is past due, no events are delivered.
 
@@ -132,7 +132,7 @@ Match on `event`. `data` is an object, except an array on a `mention.received` s
 |---|---|
 | Posts | `post.scheduled`, `post.published`, `post.partial`, `post.failed`, `post.updated`, `post.deleted`, `post.unpublished`, `post.retried` |
 | Comments | `comment.received` |
-| Direct messages | `dm.received`, `dm.sent`, `dm.referral`, `dm.postback`, `dm.deleted`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed` |
+| Direct messages | `dm.received`, `dm.sent`, `dm.referral`, `dm.postback`, `dm.deleted`, `dm.status.sent`, `dm.status.delivered`, `dm.status.read`, `dm.status.failed`, `dm.encrypted.received` and `dm.encrypted.sent` (X only) |
 | Mentions | `mention.received` |
 | Reposts | `repost.received` (X only, ids only) |
 | Reviews | `review.received`, `review.updated` |
@@ -141,6 +141,8 @@ Match on `event`. `data` is an object, except an array on a `mention.received` s
 Platform coverage differs per event: Instagram, Facebook, Threads, WhatsApp, Telegram, Zalo and Google Business Profile push inbox activity as it happens. YouTube, Bluesky, Pinterest and LinkedIn push nothing, so their comments, DMs and reviews must be read with the inbox endpoints. The same goes for X until you turn on real-time events for the account. TikTok sends `comment.received` but no DM or review events. Check "Emitted for" under each event in the docs' Webhook events guide before you rely on one.
 
 Real-time events on X: `PATCH /v1/accounts/{account_id}` with `realtime_events_enabled: true`. Replies then arrive as `comment.received`, mentions and quotes as `mention.received`, reposts as `repost.received`, and direct messages as `dm.received` and `dm.sent`. The Bearer Token of the customer's X app must be saved in the X credentials in the dashboard first, otherwise the call returns `400 byok.bearer_token_missing`. X bills that app $0.005 per reply, mention, quote or repost and $0.010 per direct message received.
+
+A chat that X encrypts sends `dm.received` and `dm.sent` when the account decrypts on SocialAPI, `dm.encrypted.received` and `dm.encrypted.sent` in Pass-through, and nothing when the mode is `off`: see [Encrypted chats on X](connect-and-publish.md#encrypted-chats-on-x).
 
 ## Route by brand
 
@@ -151,7 +153,7 @@ Real-time events on X: `PATCH /v1/accounts/{account_id}` with `realtime_events_e
 | `data.targets[].brand_id` | `post.scheduled` |
 | `data.results[].brand_id` | `post.published`, `post.partial`, `post.failed` |
 
-`post.updated`, `post.deleted` and `post.retried` carry no `brand_id`: record each post's brands when you create it. Treat `brand_id` as optional everywhere.
+`post.updated`, `post.deleted` and `post.retried` carry no `brand_id`: record each post's brands when you create it. `dm.encrypted.received` and `dm.encrypted.sent` carry none either: route them by `data.account_id`. Treat `brand_id` as optional everywhere.
 
 ## Debug a missing event
 
