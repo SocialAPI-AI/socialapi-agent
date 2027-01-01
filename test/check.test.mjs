@@ -127,3 +127,10 @@ test('package.json is the DeepSeek Harness package (C8)', () => {
   assert.ok(p.keywords.includes('dsh-plugin'));
   assert.equal(p.dependencies, undefined);
 });
+
+test('an em dash in a skill or an eval fails (public text)', () => {
+  assertFails(makeRepo({ 'skills/sample-skill/SKILL.md': SKILL + '\nFollowers \u2014 recorded once a day.\n' }), /SKILL\.md.*em dash/);
+  assertFails(makeRepo({ 'skills/sample-skill/references/checklist.md': '# Checklist\n\nA \u2014 B\n' }), /checklist\.md.*em dash/);
+  const dashed = { ...EVALS, cases: EVALS.cases.map((c, i) => (i ? c : { ...c, expected_behavior: 'Lists \u2014 accounts.' })) };
+  assertFails(makeRepo({ 'evals/sample-skill.json': JSON.stringify(dashed) }), /sample-skill\.json.*em dash/);
+});

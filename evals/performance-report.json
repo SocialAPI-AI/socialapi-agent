@@ -6,9 +6,9 @@
       "description": "Report with no period given uses the last 30 days and compares with the previous 30",
       "prompt": "How did my Instagram do? Give me a report I can send to my boss.",
       "should_trigger": true,
-      "expected_tools": ["list_accounts", "get_analytics_overview", "get_account_analytics"],
+      "expected_tools": ["list_accounts", "get_analytics_overview", "get_followers_analytics"],
       "must_not_call": ["create_post", "reply_to_comment", "send_dm"],
-      "expected_behavior": "Calls list_accounts, picks the Instagram account, uses the last 30 days ending today and writes the exact dates, compares with the previous 30 days from the overview's previous totals, reports follower growth as last minus first point of the gauge series, lists top posts with permalinks, gives three next steps each tied to a number, and saves the Markdown report as a file when the host can write files."
+      "expected_behavior": "Calls list_accounts, picks the Instagram account, uses the last 30 days ending today and writes the exact dates, compares with the previous 30 days from the overview's previous totals, reports followers and follower growth from get_followers_analytics, lists top posts with permalinks, gives three next steps each tied to a number, and saves the Markdown report as a file when the host can write files."
     },
     {
       "id": "brand-report-last-month",
@@ -63,6 +63,15 @@
       "expected_tools": ["list_accounts"],
       "must_not_call": ["get_analytics_overview", "create_post"],
       "expected_behavior": "When list_accounts returns no accounts, says no social account is connected, offers connect_account, and reports no figures at all."
+    },
+    {
+      "id": "follower-growth-with-missing-figures",
+      "description": "Follower growth per account, with accounts that have no figure named with their reason",
+      "prompt": "How many followers did we gain across all our accounts in December? Put it in the client report.",
+      "should_trigger": true,
+      "expected_tools": ["list_accounts", "get_followers_analytics", "get_analytics_overview"],
+      "must_not_call": ["update_account_permissions", "create_post", "send_dm"],
+      "expected_behavior": "Calls get_followers_analytics for 1 to 31 December and builds the Followers table from by_account: followers now, the change with 'since <change_from>' when change_from is later than 1 December, and gained and lost beside the change only where the row has them, saying they are the platform's own figures and may not add up to the change, with no 0 written where they are absent. Writes the total as totals.followers across coverage.subjects_counted of coverage.subjects_total accounts. Names each row with unavailable_reason with its reason and never as 0, for example a Pinterest account (Pinterest shows today's count only because Pinterest does not allow keeping it) and an X account with opt_in_required, for which it says follower history is off, gives the price (about $0.01 a day, $0.30 a month per account, billed to the user's own X app) and asks before turning it on instead of turning it on. Writes a YouTube count with rounded as approximate, and when day_tz is mixed says so instead of comparing single days across platforms."
     },
     {
       "id": "negative-schedule-post",

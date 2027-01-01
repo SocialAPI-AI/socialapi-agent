@@ -27,7 +27,8 @@ Run these for the scope (pass `account_id`, `brand_id` or `platform` to narrow t
 | Need | Tool | Notes |
 |---|---|---|
 | Totals, previous period, per platform, per format, top 10 posts, best publishing slots | `get_analytics_overview` with `from`, `to`, `tz` | Returns `totals` and `previous` already, so one call gives the comparison. Reads stored counters: no platform call, no credit |
-| Follower history and SocialAPI activity for one account | `get_account_analytics` with `account_id`, `from`, `to` | Daily series |
+| Followers now, follower growth, gained and lost, per account | `get_followers_analytics` with `from`, `to` | Same `account_id`, `brand_id` and `platform` filters as the overview, no `tz`. Never calls a platform. The report's follower figures come from here: see "Follower growth" below |
+| Daily follower series and SocialAPI activity for one account | `get_account_analytics` with `account_id`, `from`, `to` | Daily series |
 | The same for a brand, summed | `get_brand_analytics` with `brand_id`, `from`, `to` | Daily series, one follower series per platform |
 | One post's daily history | `get_post_analytics` with the SocialAPI `post_id` | Starts when SocialAPI first tracked the post |
 | Live figures for up to 20 posts | `get_posts_metrics` with `post_ids` | Asks each platform. Use `get_post_metrics` for one post. Adds impressions and reach where the platform reports them |
@@ -42,13 +43,37 @@ Run these for the scope (pass `account_id`, `brand_id` or `platform` to narrow t
 - **Gauge series** (follower counts such as `instagram_followers_count`, `followers_count`, `page_follows`, `subscriber_count`, `linkedin_follower_count`, `threads_followers_count`) are levels. Growth is the last point minus the first point of the period. Never sum a gauge.
 - **Flow series** (`replies_sent`, `dms_sent`, `reviews_answered`, `comments_moderated`, `replies_failed` and the rest) are per-day counts. Sum them over the period.
 - **Missing days:** a day without a reading has no point, and `days_spanned` on the next point says how many days its `change` covers. Do not report that change as a one-day jump.
-- **History start:** follower history starts the day SocialAPI began tracking the account. If the first point is after `from`, say growth is measured from that date.
+- **History start:** follower history starts when the account is connected (Facebook Pages come with up to 2 years of past counts; on X, when follower history is turned on). If the first point is after `from`, say growth is measured from that date.
 - **Brand sums:** read `subjects_counted` on each point. A day with fewer subjects than usual had fewer accounts reporting: call it a gap in the data, never a drop.
 - **Excluded accounts:** when `accounts_excluded` is above 0, some accounts lack the analytics permission and are not in the figures. Say how many.
 - **Freshness:** quote `metrics_synced_at` as "figures as of ...". When it is absent, say the counters have not been refreshed yet.
 - **Change in percent:** (current − previous) ÷ previous × 100, rounded to one decimal. When previous is 0, write "new" instead of a percentage.
 - **Small samples:** with fewer than 5 posts in a group (platform, format, time slot), say the sample is small before drawing anything from it.
 - Reach, impressions and views exist only where `get_post_metrics` or `get_posts_metrics` return them. Do not compare reach between platforms that measure it differently.
+
+### Follower growth
+
+`get_followers_analytics` returns `data` with `from`, `to` (the days it covers, which the plan's history depth can move later than asked), `totals`, `by_day`, `by_account`, `coverage` and `accounts_excluded`. Read it this way:
+
+- **Followers now:** `totals.followers` sums the latest reading of every row that has one. It covers `coverage.subjects_counted` of `coverage.subjects_total` accounts: when the two differ, write it ("12,400 followers across 4 of 6 accounts") and name the others with their reason.
+- **Change over the period:** `totals.change` and `totals.change_percent` sum the rows that have a change (`totals.change_accounts` of them). When `change` is absent, no row has two readings yet: write "not enough history yet", never 0.
+- **Per account:** `by_account` has one row per account, sorted by `followers`, rows without a figure last. Facebook accounts, and Instagram accounts connected through Facebook Login, give one row per Page, with `page_id`: SocialAPI's own Page ID, the one `get_account_analytics` takes as `page_id`, never the platform's. Every LinkedIn connection is one account with one row and no `page_id`: a company Page and a member profile each have their own row. `followers` is the latest reading in the period and `followers_day` its day.
+- **Where the change counts from:** a row's `change` is its latest reading minus its first reading in the period, and `change_from` is the day of that first reading. When `change_from` is later than `from`, recording began inside the period: write "+320 since 14 November", not "+320 this month". A row without `change` has fewer than two readings. `change_percent` is the change over that first reading.
+- **Gained and lost:** `gained` and `lost` are the platform's own daily figures summed over the period. They may not add up to the change: report them beside it, never in its place, never work out the change from them, and never work out a loss from two counts. When either is absent, the platform gave no daily figure in the period: leave it out of the report, never write 0 in its place. Facebook, TikTok and YouTube give both; Instagram and LinkedIn company Pages give gained only; the other platforms and LinkedIn member profiles give neither. In `totals`, `gained` and `lost` cover `gained_accounts` and `lost_accounts` rows.
+- **Rows without a figure:** a row with `unavailable_reason` has no `followers`. Name the account with its reason, never as 0, and keep it out of every sum (the totals already leave it out):
+
+| `unavailable_reason` | What to write |
+|---|---|
+| `not_supported` | The platform gives no follower count SocialAPI can use (Telegram, WhatsApp, Google Business Profile) |
+| `history_not_allowed` | Pinterest shows today's count only, because Pinterest does not allow keeping it |
+| `opt_in_required` | Follower history is off for this X account. Turning it on has a price: X bills each daily reading to the user's own X app, about $0.01 a day, $0.30 a month per account. Ask the user before turning it on (`update_account_permissions` with `follower_history_enabled: true`); never turn it on from this skill without a yes |
+| `permission_missing` | Analytics is allowed for the account, but the platform did not grant what follower data needs. Reconnecting the account and granting it fixes that |
+| `no_reading_yet` | No follower count recorded yet, for example an account connected today. History starts when the account is connected |
+
+- **YouTube:** `rounded` set to true means YouTube rounded the subscriber count (it does from 1,000 subscribers). Write "about 12,000 subscribers" and do not read a small change as growth or loss.
+- **Days:** days are the platform's own days: each row's `day_tz` names its boundary. When the top-level `day_tz` is `mixed`, a daily total in `by_day` adds days that do not start at the same hour: say so, and do not compare single days across platforms.
+- **Daily totals:** each `by_day` entry sums `followers` over `accounts` rows. When `accounts` rises, an account's recording began that day: that jump is not growth.
+- **Excluded accounts:** `accounts_excluded` counts accounts where the analytics permission is turned off. They are left out: say how many.
 
 ## 4. Top posts and what commenters talk about
 
@@ -74,7 +99,13 @@ Three sentences: the main result, the biggest change, the one thing to do next.
 | Posts published | ... | ... | ...% |
 | Engagements | ... | ... | ...% |
 | Views (platforms that report them) | ... | ... | ...% |
-| Follower growth (per platform) | +... | +... | ... |
+| Followers (<subjects_counted> of <subjects_total> accounts) | ... | | +... (...%) |
+
+## Followers
+| Account | Platform | Followers | Change | Since | Gained | Lost |
+|---|---|---|---|---|---|---|
+| ... | ... | ... | +... (...%) | <change_from> | ... | ... |
+| ... | Pinterest | no figure: Pinterest shows today's count only, because Pinterest does not allow keeping it | | | | |
 
 ## By platform
 | Platform | Posts | Engagements | Engagements per post | Views |
@@ -97,7 +128,7 @@ Replies, DMs, review replies and moderation performed in the period (summed flow
 3. ...
 
 ## Notes on the data
-Gaps, excluded accounts, accounts needing reconnection, small samples.
+Gaps, excluded accounts, accounts needing reconnection, accounts without a follower figure and why, rounded YouTube counts, days cut on `mixed` boundaries, small samples.
 ```
 
 Next steps: exactly three, each citing a number from the report (a format that earns more per post, a weekday and hour from `best_times` with its `avg_engagements` and post count, a topic that drew the most comments, an unanswered-question count). Describe what went together, never claim that one thing caused another. `best_times` describes when past posts did well, not when the audience is online: say that when you use it.
@@ -108,8 +139,8 @@ When the host can write files, save the report as `socialapi-report-<scope-slug>
 
 ## 6. Agency roll-up across brands
 
-1. `list_brands`. For each brand: `get_analytics_overview` with its `brand_id` and the same `from`, `to`, `tz`. Add `get_brand_analytics` when follower growth matters.
-2. One summary table, one row per brand: posts, engagements, change against the previous period, follower growth per platform, top post link. Sort by engagements, highest first.
+1. `list_brands`. For each brand: `get_analytics_overview` with its `brand_id` and the same `from`, `to`, `tz`, and `get_followers_analytics` with its `brand_id`, `from` and `to` for follower growth.
+2. One summary table, one row per brand: posts, engagements, change against the previous period, followers and follower growth with how many accounts they cover, top post link. Sort by engagements, highest first.
 3. Then one short section per brand with its own three next steps.
 4. A brand whose accounts all need reconnecting, or with nothing published in the period, still gets a row with "no data" and the reason.
 5. The all-brands total row comes from one `get_analytics_overview` call without `brand_id`, which covers every account the connection can read and gives its own previous-period comparison.

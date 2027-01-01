@@ -119,4 +119,22 @@ Every publishing platform accepts `scheduled_at` and `queue_id`. SocialAPI holds
 | Google Business Profile, Pinterest | no | no |
 | WhatsApp, Telegram, App Store Connect | no | no |
 
-Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, from the day SocialAPI started tracking the account.
+### Followers
+
+`get_followers_analytics` reports followers now and follower growth per account, with one reading a day per row.
+
+| Platform | Followers | Gained | Lost | History |
+|---|---|---|---|---|
+| Facebook | one row per Page | yes | yes | up to 2 years of past counts come with the Page |
+| Instagram | yes; one row per Page with Facebook Login | yes | no | starts when the account is connected |
+| Threads | yes | no | no | starts when the account is connected |
+| TikTok | yes | yes | yes | starts when the account is connected |
+| YouTube | subscribers, rounded from 1,000 (`rounded`) | yes | yes | starts when the account is connected |
+| LinkedIn | company Page and member profile, one row each | company Pages only | no | starts when the account is connected |
+| Bluesky, Zalo | yes | no | no | starts when the account is connected |
+| X | with `follower_history_enabled` on | no | no | starts when follower history is turned on |
+| Pinterest | no (`history_not_allowed`) | no | no | Pinterest shows today's count only because Pinterest does not allow keeping it |
+| Telegram, WhatsApp, Google Business Profile | no (`not_supported`) | no | no | none |
+
+- Gained and lost are the platform's own figures and may not add up to the change.
+- X: follower history is a switch of the account with a price. `follower_history_enabled` is off by default; `update_account_permissions` turns it on. X bills each daily reading to the user's own X app, about $0.01 a day, $0.30 a month per account. Ask the user before turning on follower history, and say the price.

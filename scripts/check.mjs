@@ -199,6 +199,15 @@ function checkToolNames(root, files, errors, tools, fields) {
   }
 }
 
+// Skills and evals are public text: no em dashes.
+function checkPublicText(root, files, errors) {
+  for (const rel of files.filter((f) => (f.startsWith('skills/') && f.endsWith('.md')) || (f.startsWith('evals/') && f.endsWith('.json')))) {
+    readFileSync(join(root, rel), 'utf8').split(/\r?\n/).forEach((line, i) => {
+      if (line.includes('\u2014')) errors.push(`${rel}:${i + 1}: em dash; public text uses none`);
+    });
+  }
+}
+
 function checkConfirmFirst(root, errors) {
   const rel = 'skills/socialapi/SKILL.md';
   if (!existsSync(join(root, rel))) return;
@@ -223,6 +232,7 @@ export function check(root = process.cwd()) {
   checkRegistryEntry(json['server.json'], errors);
   if (tools) checkToolNames(root, files, errors, tools, new Set(json['tools.json'].fields || []));
   checkConfirmFirst(root, errors);
+  checkPublicText(root, files, errors);
   return errors;
 }
 

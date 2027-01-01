@@ -30,6 +30,7 @@
     "social_api_get_creator_info",
     "social_api_get_export",
     "social_api_get_export_videos",
+    "social_api_get_followers_analytics",
     "social_api_get_me",
     "social_api_get_media_upload_url",
     "social_api_get_mentions",
