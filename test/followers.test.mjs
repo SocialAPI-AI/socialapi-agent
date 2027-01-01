@@ -40,6 +40,7 @@ test('the performance report reads the follower figures of the tool', () => {
 test('the socialapi skill and its references name the tool and the X switch', () => {
   for (const f of [MAIN, TOOLS, PLATFORMS]) assertNames(f, ['get_followers_analytics']);
   for (const f of [MAIN, TOOLS, PLATFORMS]) assertNames(f, ['follower_history_enabled']);
+  for (const f of [MAIN, TOOLS, PLATFORMS]) assertNames(f, ["SocialAPI's own Page ID"]);
   assertNames(TOOLS, REASONS.map((r) => `\`${r}\``));
   assertNames(PLATFORMS, ['Pinterest', 'YouTube', '1,000', '2 years', '$0.01', '$0.30']);
   for (const f of [MAIN, TOOLS, PLATFORMS]) assert.match(read(f), /ask(s)? the user before turning on/i, `${f} says to ask before turning on X follower history`);

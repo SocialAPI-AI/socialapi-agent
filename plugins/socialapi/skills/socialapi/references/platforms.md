@@ -136,5 +136,6 @@ Every publishing platform accepts `scheduled_at` and `queue_id`. SocialAPI holds
 | Pinterest | no (`history_not_allowed`) | no | no | Pinterest shows today's count only because Pinterest does not allow keeping it |
 | Telegram, WhatsApp, Google Business Profile | no (`not_supported`) | no | no | none |
 
-- Gained and lost are the platform's own figures and may not add up to the change.
+- A Page row's `page_id` is SocialAPI's own Page ID, the one `get_account_analytics` takes as `page_id`, never the platform's. A LinkedIn company Page or member profile is one account with one row and no `page_id`.
+- Gained and lost are the platform's own figures and may not add up to the change. A row without them leaves them out; the report never writes 0 in their place.
 - X: follower history is a switch of the account with a price. `follower_history_enabled` is off by default; `update_account_permissions` turns it on. X bills each daily reading to the user's own X app, about $0.01 a day, $0.30 a month per account. Ask the user before turning on follower history, and say the price.
