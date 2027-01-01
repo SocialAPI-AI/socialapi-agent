@@ -51,3 +51,14 @@ test('the performance-report evals have a case with follower figures and an acco
   const c = cases.find((x) => x.should_trigger && x.expected_tools?.includes('get_followers_analytics') && /unavailable_reason/.test(x.expected_behavior));
   assert.ok(c, 'no case expects get_followers_analytics and names an account without a figure (unavailable_reason)');
 });
+
+test('the references say TikTok gained and lost are for Business Accounts, ad accounts have no row, App Store Connect is not_supported', () => {
+  for (const f of [TOOLS, PLATFORMS, REPORT]) {
+    const text = read(f);
+    assert.match(text, /TikTok Business Accounts only/, `${f}: TikTok gained and lost for Business Accounts only`);
+    assert.match(text, /ad accounts \(Meta Ads, Google Ads, TikTok Ads\) have no row/i, `${f}: ad accounts have no row`);
+    assert.match(text, /`not_supported`[^\n]*App Store Connect/, `${f}: App Store Connect among not_supported`);
+  }
+  assert.match(read(TOOLS), /`metric`[^\n]*absent on `not_supported` and `history_not_allowed` rows/);
+  assert.match(read(TOOLS), /`day_tz`[^\n]*absent without `followers`/);
+});
