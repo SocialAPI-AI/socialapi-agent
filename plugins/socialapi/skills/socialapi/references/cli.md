@@ -166,6 +166,7 @@ Field names match the tool's, in kebab case, except where a value moves to a pos
 | `get_account_analytics` | `socialapi get-account-analytics <account_id>` |
 | `get_brand_analytics` | `socialapi get-brand-analytics <brand_id>` |
 | `get_post_analytics` | `socialapi get-post-analytics <post_id>` |
+| `get_followers_analytics` | `socialapi get-followers-analytics` |
 | `create_export` | `socialapi create-export <account_id>` |
 | `get_export` | `socialapi get-export <export_id>` |
 | `list_exports` | `socialapi list-exports` |
