@@ -1,6 +1,6 @@
 {
   "name": "socialapi-agent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "SocialAPI agent skills and plugin manifests for Claude Code, Codex, ChatGPT, Cursor, Copilot, Gemini CLI, Antigravity and more.",
   "license": "MIT",

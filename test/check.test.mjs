@@ -61,7 +61,7 @@ test('JSON that does not parse fails', () => {
 test('mismatched manifest versions fail', () => {
   const dir = makeRepo();
   const p = join(dir, 'gemini-extension.json');
-  writeFileSync(p, readFileSync(p, 'utf8').replace('"1.1.0"', '"1.0.9"'));
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/"version": "[^"]+"/, '"version": "1.0.9"'));
   assertFails(dir, /gemini-extension\.json.*version/);
 });
 
