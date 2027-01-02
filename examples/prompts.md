@@ -31,6 +31,7 @@ The core skill: every SocialAPI tool, platform rules and the writing guide.
 - "Set up a keyword auto reply for 'price' in my Instagram DMs."
 - "Is my comment to DM automation working? How many people got the link?"
 - "Pause all my automations on the Facebook Page."
+- "Hide every comment with a link on my TikTok videos, and clean up the ones already on my last video."
 
 ## post-scheduling
 

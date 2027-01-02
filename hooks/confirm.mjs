@@ -19,6 +19,7 @@ export const CONFIRM_FIRST = {
   retry_post: 'Retry publishing a failed post',
   create_automation: 'Create an automation that replies to people',
   update_automation: 'Change an automation that replies to people',
+  apply_automation_scan: 'Apply a Scan: run an automation\'s actions on existing comments (a delete cannot be undone)',
   repost_x_post: 'Repost a post on X, or undo a repost',
   write_x_article: 'Publish an Article on X',
   // Irreversible.
@@ -42,7 +43,8 @@ export const CONFIRM_FIRST = {
 const TARGET_FIELDS = [
   'account_id', 'post_id', 'comment_id', 'interaction_id', 'thread_id', 'conversation_id',
   'review_id', 'mention_id', 'automation_id', 'media_id', 'brand_id', 'webhook_id', 'key_id',
-  'invite_id', 'list_id', 'user_id', 'article_id', 'action', 'queue_id', 'scheduled_at',
+  'invite_id', 'list_id', 'user_id', 'article_id', 'action', 'queue_id', 'scheduled_at', 'scan_id',
+  'expected_count',
 ];
 
 // Every SocialAPI tool is registered as social_api_<name>; hosts add their own prefix.

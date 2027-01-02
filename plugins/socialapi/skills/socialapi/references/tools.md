@@ -22,6 +22,8 @@ Every tool except `report_missing_capability` also accepts an optional `context`
 | post `id` (a UUID) | `list_posts`, `create_post` | `post_id` of the publishing tools and `get_post_analytics` |
 | media id | `media_id` of `get_media_upload_url`, `ID` of `list_media` | media items with `source_type: media_id`, `verify_media_upload`, `delete_media` |
 | Automation `id` (`aut_...`) | `list_automations`, `create_automation` | `automation_id` |
+| firing `id` (`afr_...`) | `list_automation_firings` | `firing_id` of `undo_automation_firing` |
+| Scan `id` (`asc_...`) | `create_automation_scan` | `scan_id` of the other Scan tools |
 | webhook `id` | `list_webhooks`, `create_webhook` | `webhook_id` |
 | delivery `id` | `list_webhook_deliveries` | `delivery_id` |
 | export `id` | `create_export`, `list_exports` | `export_id` |
@@ -57,6 +59,7 @@ The two comment id forms only partly mix:
 | `explore_x` | 10 | 100 (`trends` 50) | `next_cursor` for `post_counts` and `communities` only. `communities` takes at least 10 |
 | `list_webhook_deliveries` | 50 | 100 | `next_cursor`, empty on the last page |
 | `list_automation_firings` | 20 | 100 | `next_cursor`, empty on the last page |
+| `get_automation_scan` (items) | 20 | 100 | `next_cursor`, empty on the last page |
 | `preview_queue` | `count` 10 | 100 | none |
 
 `list_accounts`, `list_brands`, `list_account_pages`, `list_pinterest_boards`, `list_invites`, `list_keys`, `list_webhooks`, `list_automations`, `list_queues` and `list_review_accounts` take no `limit` and return everything as `{data, count}`. `list_exports` returns the latest 50 as `{exports, count}`. `list_events` puts its rows under `events`, not `data`.
@@ -222,24 +225,50 @@ X accounts only. Each tool takes `account_id` and an `action`. They cost no Soci
 | `mute_x_user` | `mute`, `unmute` (`user_id`). Extra `mutes`. |
 | `write_x_article` | `create` a draft (`article` with `title` and `content_state`), `publish` (`article_id`). Needs a paid X subscription. X allows 10 Article requests per account in 24 hours. |
 
-## Automations (6)
+## Automations (14)
 
-Automations answer matching comments or DMs automatically. They work on Instagram and Facebook accounts only, up to 50 per account (`automation.limit_reached`). Other platforms return `automation.platform_unsupported`.
+Automations answer matching comments or DMs automatically, up to 50 per account (`automation.limit_reached`). What each platform and account can do is in `get_automation_capabilities`: read it before proposing an Automation. A Trigger, Filter, content kind, Action, button or `once_per_person` the account's platform does not have is refused with the reason. A platform not yet open to the caller is refused too, and shows `enabled: false`.
 
 | Tool | Notes |
 |---|---|
-| `list_automations` | Optional `account_id`. Each carries its trigger, steps, status and fired, sent and failed counts. |
+| `get_automation_capabilities` | Optional `account_id`. Without it, one item per platform; with it, one item for that account. Read only. |
+| `list_automations` | Optional `account_id`. Each carries its trigger, steps, status, fired, sent, failed and skipped counts, `waiting_count` and `sending`. |
 | `get_automation`, `delete_automation` | `automation_id`. Deleting also deletes its run history, and buttons it already sent stop working. |
-| `create_automation` | See below. |
+| `create_automation` | See below. Optional `status`: `active` (the default) or `paused`. |
 | `update_automation` | `automation_id` and only the fields to change. `status: paused` stops it, `active` resumes it. `steps` replaces the whole list. |
-| `list_automation_firings` | Runs from the last 30 days, newest first, with each action's outcome and error code. |
+| `preview_automation` | A draft (`account_id`, `trigger`, optional `post_ids`, `steps`, `limit` up to 200) checked against recent comments or messages. Sends nothing, stores nothing, costs nothing. Read only. |
+| `list_automation_firings` | Runs from the last 30 days, newest first, with each action's outcome and error code. Filters `source` (`live` or `scan`), `action` and `status`. |
+| `undo_automation_firing` | `automation_id`, `firing_id`. Shows again the comment the run hid; the outcome becomes `undone`. `automation.nothing_to_undo` when the run holds nothing to undo. |
+| `create_automation_scan` | `automation_id`, `post_ids` (1 to 20). Starts a Scan preview of the existing comments of those posts. Changes nothing on the platform and costs nothing. |
+| `get_automation_scan` | `automation_id`, `scan_id`, optional `cursor`, `limit`, `action` and `status` for the items. Returns `{scan, items, next_cursor}`. Read only. |
+| `apply_automation_scan` | `automation_id`, `scan_id`, `expected_count` (the Scan's `planned_count`). Runs the planned Actions. Destructive: confirm first. |
+| `stop_automation_scan` | `automation_id`, `scan_id`. Stops a Scan that is applying; what is left is skipped with `scan_stopped`. |
+| `undo_automation_scan` | `automation_id`, `scan_id`. Shows again every comment the Scan hid, in the background. Accepted once the Scan is done or stopped, safe to repeat. Deleted comments do not come back. |
 
-`create_automation` takes `account_id`, `name` (1 to 100 characters), `trigger` (`comment` or `dm`), optional `once_per_person` and `post_ids` (comment trigger only, up to 100; omitted means every post), and `steps`.
-- Each step has a `key` (the entry step is `start`), optional `filters` (all must pass), `actions`, up to 3 `buttons` and an optional `fallthrough_step`.
-- Filters: `{"type": "keyword", "keyword": {"keywords": [...], "match": "contains" or "exact"}}`, matching whole words or phrases, ignoring case and accents. `follows_account` exists on Instagram only and not on `start`.
-- Actions on a comment trigger's `start` step: `{"type": "hide_comment"}` (free), `{"type": "reply_comment"}` (1 credit per run), `{"type": "private_reply"}` (free). On a `dm` trigger's `start` step: `{"type": "send_dm"}` (1 credit per run). Each text action holds `texts`, 1 to 10 variants of up to 1000 characters, or 640 when the step has buttons.
-- Steps after `start` run when the person taps a `postback` button (`next_step`), and may only send DMs. A `url` button opens its `url`.
-- A `dm` Automation answers the same person at most 5 times an hour.
+### Capabilities
+
+Each item: `platform`, `enabled`, `scan` (true when a Scan can run there), `once_per_person`, and `triggers[]`. A trigger entry has `type` (`comment` or `dm`), `available`, `reason`, `delivery` (`realtime`, `delayed` or `polled`), `filters[]`, `actions[]` and `buttons` (`url`, `postback`). A filter entry has `type`, `available`, `reason`, and for `content` also `kinds[]` (`kind`, `available`, `reason`). An action entry has `type`, `available`, `reason`, `reversible` and at most one `note`. Everything is listed, the unavailable items too.
+- `reason`: `platform_unsupported`, `platform_policy` (the platform's own rules forbid it), `needs_setup` (for example X real-time events are off), `not_enabled`.
+- `note`: `top_level_only`, `others_only`, `own_threads_only`, `facebook_login_only`, `within_7_days`, `inside_reply_window`, `daily_limit` (the platform's quota allows only a few a day; a Scan does not run that Action).
+- `reversible` is true for `hide_comment`, `like_comment`, `mark_read` and `archive_conversation`, false for the others.
+
+### Steps, Filters and Actions
+
+`create_automation` takes `account_id`, `name` (1 to 100 characters), `trigger` (`comment` or `dm`), optional `status`, `once_per_person` and `post_ids` (comment trigger only, up to 100; omitted means every post), and `steps`.
+- Each step has a `key` (the entry step is `start`), optional `filters` (all must pass, at most 10), `actions`, up to 3 `buttons` and an optional `fallthrough_step`.
+- A Filter is `{"type": ..., "negate": false, "<type>": {...}}`. With `negate: true` it passes when its test fails.
+  - `keyword`: `{"keywords": [...], "match": "contains" or "exact", "mode": "any" or "all"}`, matching whole words or phrases, ignoring case and accents. `mode` defaults to `any`.
+  - `content`: `{"kinds": [...]}`, passes when the comment or message has one of the kinds: `image`, `gif`, `sticker`, `video`, `audio`, `file`, `any_media`, `link`, `mention`, `emoji_only`, `no_text`. The last four exist on every platform; the media kinds depend on the platform.
+  - `comment_level` (comment trigger): `{"level": "top_level" or "reply"}`.
+  - `author`: `{"usernames": [...]}`, up to 200, compared without `@` and case. With `negate`, it passes when the author is not in the list.
+  - `follows_account`: Instagram only, not on `start`.
+- Actions, one of each type per step:
+  - Comment trigger, `start` step: `hide_comment`, `reply_comment` (`texts`, 1 credit per run), `private_reply` (`texts`), `delete_comment`, `like_comment`. `delete_comment` cannot share a step with `hide_comment`, `reply_comment` or `like_comment`.
+  - DM trigger: `send_dm` (`texts`, 1 credit per run), `mark_read`, `archive_conversation`.
+  - They run in this order: `like_comment`, `hide_comment`, `reply_comment`, `private_reply`, `send_dm`, `mark_read`, `archive_conversation`, `delete_comment`. All but `reply_comment` and `send_dm` are free. A skipped action costs nothing.
+  - Each text action holds `texts`, 1 to 10 variants of up to 1000 characters, or 640 when the step has buttons.
+- Steps after `start` run when the person taps a `postback` button (`next_step`), and may only send DMs. A `url` button opens its `url`. Which buttons a platform takes is in its capabilities.
+- A `dm` Automation answers the same person only a few times in a short time.
 
 Example, private reply with a link to anyone commenting "link":
 
@@ -250,7 +279,36 @@ Example, private reply with a link to anyone commenting "link":
    "actions": [{"type": "private_reply", "private_reply": {"texts": ["Here you go: https://example.com"]}}]}]}
 ```
 
+Example, hide comments that carry a link, except from two partners:
+
+```json
+{"type": "content", "content": {"kinds": ["link"]}},
+{"type": "author", "negate": true, "author": {"usernames": ["partner_one", "partner_two"]}}
+```
+
 Instead of steps, `follow_gate` (Instagram, comment trigger) builds a three-step gate; send it with `"steps": []`. It sends a private reply with a button, then the link if the person follows the account, or a follow-first message with a retry button. Its fields are `keywords`, `opening_texts`, `button_title`, `link_texts`, `not_following_texts` and `retry_button_title`, with button titles up to 20 characters.
+
+### Preview
+
+`preview_automation` evaluates the `start` step's Filters against the most recent comments (of `post_ids`, else of the account's newest posts) or inbound messages; the account's own are left out. It returns `read`, `matched`, `replies_included`, `posts_not_read` (call again with those ids to read them) and `items[]`: `comment_id` or `message_id`, `post_id`, `author_username`, `text`, `content_kinds`, `created_at`, `matched`, `failed_filter` (the first Filter that did not pass) and `actions` (what would run). `replies_included: false` means replies to comments were not read, although a live Automation reacts to them. It is validated like a create, with the same errors.
+
+### Firings and outcomes
+
+A firing carries `source` (`live` or `scan`), `scan_id`, `comment_id`, `post_id`, `author_username`, `text`, `content_kinds` and its outcomes. `author_username` and `text` are empty on LinkedIn, and for a key without the permission to read the content. Each outcome has `action`, `status`, `skip_reason` and `error_code`.
+- `status`: `planned` (Scan preview only), `sent`, `waiting`, `skipped`, `failed`, `undone` (a hidden comment shown again).
+- `skip_reason`: `rate_limit`, `repeated_text`, `already_replied`, `account_held`, `expired`, `automation_changed`, `platform_limit` (the platform's own limit or quota is reached), `not_supported` (this comment does not allow the Action, such as a nested reply on Threads), `already_handled` (a Scan met a comment this Automation already handled), `scan_stopped`.
+
+### Scans
+
+A Scan runs an Automation's `start` step on the existing comments of up to 20 posts, replies included. Works on an active or a paused Automation. Not available where the capabilities say `scan: false` (`automation.scan_unavailable`).
+
+Scan fields: `id`, `automation_id`, `status` (`previewing`, `ready`, `applying`, `done`, `stopped`, `failed`, `expired`), `stop_reason` (`user`, `automation_changed`, `platform_block`), `post_ids`, `read_count`, `matched_count`, `planned_count` (comments that get at least one Action: the number `apply_automation_scan` must quote), `actions` (planned count per Action type), `skipped` (count per `skip_reason`), `credits` (what the planned Actions would cost), `truncated`, `done_count`, `failed_count`, `hidden_count` (comments it hid that are still hidden), `created_at`, `ready_at`, `finished_at`, `expires_at`. Items: `comment_id`, `post_id`, `author_username`, `text`, `content_kinds`, `commented_at`, `matched`, `outcomes[]`.
+
+- The preview changes nothing and costs nothing. A `ready` Scan expires after 7 days.
+- Applied Actions follow every rule of live Actions, after live comments and at a slower pace: a Scan of a large post can take hours. `done_count` shows the progress; it equals `planned_count` when the Scan ran to its end.
+- An Action with the note `daily_limit` does not run in a Scan: its items are skipped with `platform_limit`.
+- Changing the `start` step or deleting the Automation stops an applying Scan; pausing it does not.
+- `apply_automation_scan` refusals (409): `automation.scan_count_changed` (the count differs from `planned_count`: read the Scan again and show the new counts), `automation.scan_not_ready`, `automation.scan_expired`, `automation.scan_automation_changed` (the `start` step changed since the preview: start a new Scan), `automation.scan_already_applying` (another Scan of the account is applying: wait for it).
 
 ## Webhooks (9)
 
