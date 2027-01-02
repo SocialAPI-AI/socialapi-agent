@@ -6,6 +6,7 @@ import { build } from '../scripts/build.mjs';
 import { readZip } from '../scripts/zip.mjs';
 import { makeRepo } from './helpers.mjs';
 
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const CHANGELOG = '# Changelog\n\n## [1.1.0] - 2026-12-09\n\n- Ten new skills.\n- Safer confirmations.\n\n## [1.0.7]\n\n- Old notes.\n';
 const dir = makeRepo({ 'CHANGELOG.md': CHANGELOG });
 const out = build(dir);
@@ -14,8 +15,8 @@ const claude = readZip(readFileSync(out.claude));
 const top = (zip) => [...new Set([...zip.keys()].map((n) => n.split('/')[0]))].sort();
 
 test('writes both zips named with the version', () => {
-  assert.equal(out.claude, join(dir, 'dist', 'socialapi-claude-1.1.0.zip'));
-  assert.equal(out.chatgpt, join(dir, 'dist', 'socialapi-chatgpt-app-1.1.0.zip'));
+  assert.equal(out.claude, join(dir, 'dist', `socialapi-claude-${VERSION}.zip`));
+  assert.equal(out.chatgpt, join(dir, 'dist', `socialapi-chatgpt-app-${VERSION}.zip`));
 });
 
 test('ChatGPT zip has the 1.0.7 layout', () => {
@@ -31,7 +32,7 @@ test('ChatGPT plugin.json keeps the 1.0.7 keys and identity', () => {
   // Keys of .codex-plugin/plugin.json in app-69bdb48834e88191bd584cf922fee98f-1.0.7.zip, in order.
   assert.deepEqual(Object.keys(p), ['author', 'description', 'keywords', 'interface', 'mcpServers', 'name', 'skills', 'version', 'extensions']);
   assert.equal(p.name, 'app-69bdb48834e88191bd584cf922fee98f');
-  assert.equal(p.version, '1.1.0');
+  assert.equal(p.version, VERSION);
   assert.equal(p.interface.displayName, 'Post Schedule DMs by SocialAPI');
   assert.equal(p.interface.brandColor, '#199E4F');
   assert.equal(p.mcpServers, './.mcp.json');
@@ -62,5 +63,5 @@ test('Claude zip is the Claude Code plugin', () => {
   }
   // The plugin directory refuses hooks, scripts and package files from unverified publishers.
   for (const f of claude.keys()) assert.ok(!/^(hooks|scripts|assets)\/|package|marketplace/.test(f), f);
-  assert.equal(JSON.parse(claude.get('.claude-plugin/plugin.json')).version, '1.1.0');
+  assert.equal(JSON.parse(claude.get('.claude-plugin/plugin.json')).version, VERSION);
 });

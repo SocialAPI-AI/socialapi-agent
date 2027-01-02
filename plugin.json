@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "socialapi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "SocialAPI is a unified social media inbox and publishing API. Read and reply to comments, direct messages, reviews and mentions across Instagram, Facebook, Threads, TikTok, YouTube, X, LinkedIn profiles and Pages, Google Business Profile, Pinterest, WhatsApp, Telegram, Zalo and Bluesky, and answer App Store reviews through App Store Connect. Then draft, validate, schedule and publish posts to your social networks, without writing a separate integration for each one.",
   "author": {
     "name": "SocialAPI",
