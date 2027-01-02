@@ -2,6 +2,15 @@
 
 All notable changes to the SocialAPI agent package. Versions match every manifest.
 
+## [Unreleased]
+
+- comment-automations covers Automations on every platform that has them: Instagram, Facebook, Threads, TikTok, X, YouTube, LinkedIn Pages, Bluesky, WhatsApp, Telegram and Zalo. The agent reads what the account can do before it proposes an Automation.
+- New Filters (content, comment level, author, and negate on any Filter) and new Actions (delete, like, mark read, archive) in the skill and the tools reference.
+- Before an Automation that hides or deletes, the agent previews the draft on recent comments and shows what it would match.
+- Scans act on comments already on a post: the agent previews, shows you the counts, waits for your yes, applies with that count, and can stop or undo the hides. Deleting cannot be undone.
+- The skill explains the new skip reasons, that hides and deletes wait their turn, and what happens on a post with very many comments.
+- In Claude Code, the hook also asks before a Scan is applied.
+
 ## [1.1.0] - 2026-12-10
 
 - Ten skills: socialapi, inbox-triage, review-replies, comment-automations, post-scheduling, repurpose-content, brand-voice, failed-post-troubleshooting, performance-report and socialapi-integration.
