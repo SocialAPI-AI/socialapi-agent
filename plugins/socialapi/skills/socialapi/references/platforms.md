@@ -62,7 +62,7 @@ More rules:
 - X only: search, reposts, bookmarks, Lists, mutes, followers, liked posts, trends, Communities, Spaces and Articles, with the X tools of the tools reference. Some need an extra permission, asked for with `extra_permissions` when connecting.
 - Stories (`list_instagram_stories`): Instagram only.
 - Reviews (`list_review_accounts`, `get_reviews`, `reply_to_review`): Google Business Profile and App Store Connect only. A review has one business reply; replying again replaces it, and no tool deletes it. Google may answer `state: PENDING` while it checks the reply. An App Store response can take up to 24 hours to appear.
-- Automations: Instagram and Facebook only. The Follow gate is Instagram only.
+- Automations: what each platform and account can do (triggers, Filters, content kinds, Actions, buttons, Scan) is in `get_automation_capabilities`; read it rather than assuming. The Follow gate is Instagram only.
 - Typing indicators and seen receipts (`send_sender_action`): Instagram, Facebook and WhatsApp.
 
 ## Publishing

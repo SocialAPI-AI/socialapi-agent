@@ -79,6 +79,16 @@ test('manage_x_list asks for every action and says delete cannot be undone', () 
   assertAsk(run('mcp__socialapi__social_api_manage_x_list', { account_id: 'acc_1', action: 'add_member', list_id: 'l_4', user_id: 'u_6' }), 'l_4', 'u_6');
 });
 
+test('apply_automation_scan asks and names the Scan and the count it applies', () => {
+  assertAsk(run('mcp__socialapi__social_api_apply_automation_scan', { automation_id: 'aut_1', scan_id: 'asc_2', expected_count: 37 }), 'Scan', 'aut_1', 'asc_2', 'expected_count 37');
+});
+
+test('the Scan preview, its reads, stop and undo pass untouched', () => {
+  for (const name of ['create_automation_scan', 'get_automation_scan', 'stop_automation_scan', 'undo_automation_scan', 'undo_automation_firing', 'preview_automation', 'get_automation_capabilities']) {
+    assert.equal(run(`mcp__socialapi__social_api_${name}`, { automation_id: 'aut_1', scan_id: 'asc_2' }), null, name);
+  }
+});
+
 test('reads and checks pass untouched', () => {
   assert.equal(run('mcp__socialapi__social_api_list_accounts'), null);
   assert.equal(run('mcp__socialapi__social_api_validate_post', { text: 'x', publish_now: true }), null);
