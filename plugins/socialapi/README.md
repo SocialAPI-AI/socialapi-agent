@@ -31,6 +31,7 @@ The first time Claude calls a SocialAPI tool, a browser window opens to sign in 
 
 - The agent reads, drafts and validates freely. Drafts reach nobody.
 - Before anything that reaches people or goes public (a reply, a DM, a published, scheduled or queued post, an edit to a post, a retry, an automation) the agent shows you the exact text, the target and the time and waits for your yes.
+- Before anything that can spend money on ads or sends people's data to an ad platform, the agent shows you the budget or the data and waits for your yes.
 - Before anything that cannot be undone (deleting a post, comment, media file, brand, automation, webhook, queue or key, unpublishing a post, disconnecting an account, revoking an invite, removing an account permission, which deletes the data it covered) the agent names what disappears and waits for your yes.
 - In Claude Code, the normal permission prompt for MCP tools also applies to each of those tool calls.
 - The agent never invents accounts, posts, comments, reviews or numbers. It only reaches accounts you connected.
