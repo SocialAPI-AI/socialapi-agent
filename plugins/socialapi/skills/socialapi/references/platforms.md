@@ -119,4 +119,26 @@ Every publishing platform accepts `scheduled_at` and `queue_id`. SocialAPI holds
 | Google Business Profile, Pinterest | no | no |
 | WhatsApp, Telegram, App Store Connect | no | no |
 
-Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, from the day SocialAPI started tracking the account.
+### Followers
+
+`get_followers_analytics` reports followers now and follower growth per account, with one reading a day per row.
+
+| Platform | Followers | Gained | Lost | History |
+|---|---|---|---|---|
+| Facebook | one row per Page | yes | yes | up to 2 years of past counts come with the Page |
+| Instagram | yes; one row per Page with Facebook Login | yes | no | starts when the account is connected |
+| Threads | yes | no | no | starts when the account is connected |
+| TikTok | yes | TikTok Business Accounts only | TikTok Business Accounts only | starts when the account is connected |
+| YouTube | subscribers, rounded from 1,000 (`rounded`) | yes | yes | starts when the account is connected |
+| LinkedIn | company Page and member profile, one row each | company Pages only | no | starts when the account is connected |
+| Bluesky, Zalo | yes | no | no | starts when the account is connected |
+| X | with `follower_history_enabled` on | no | no | starts when follower history is turned on |
+| Pinterest | no (`history_not_allowed`) | no | no | Pinterest shows today's count only because Pinterest does not allow keeping it |
+| Telegram, WhatsApp, Google Business Profile, App Store Connect | no (`not_supported`) | no | no | none |
+
+- Ad accounts (Meta Ads, Google Ads, TikTok Ads) have no row.
+- TikTok reports gained and lost for TikTok Business Accounts only: another TikTok account has a row without `gained` and `lost`.
+- `not_supported` covers every platform without a follower count, App Store Connect included. `no_reading_yet` is only for a platform that has one.
+- A Page row's `page_id` is SocialAPI's own Page ID, the one `get_account_analytics` takes as `page_id`, never the platform's. A LinkedIn company Page or member profile is one account with one row and no `page_id`.
+- Gained and lost are the platform's own figures and may not add up to the change. A row without them leaves them out; the report never writes 0 in their place.
+- X: follower history is a switch of the account with a price. `follower_history_enabled` is off by default; `update_account_permissions` turns it on. X bills each daily reading to the user's own X app, about $0.01 a day, $0.30 a month per account. Ask the user before turning on follower history, and say the price.
